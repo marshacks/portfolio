@@ -40,6 +40,5 @@ public/
 ## Перед публикацией
 
 - [ ] Заменить заглушки в `src/data/site.ts` и текст в `src/pages/about.astro`
-- [ ] Указать домен в `astro.config.mjs` (`site`) и `public/robots.txt`
 - [ ] Положить `public/cv.pdf` и свой `public/favicon.svg`
 - [ ] Заменить демо-кейсы на настоящие

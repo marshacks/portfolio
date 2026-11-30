@@ -5,8 +5,8 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  // TODO: замените на свой домен — нужен для sitemap, canonical и Open Graph
-  site: 'https://example.ru',
+  // Домен сайта — нужен для sitemap, canonical и Open Graph
+  site: 'https://nidtefes.ru',
   integrations: [mdx(), sitemap()],
   trailingSlash: 'ignore',
   build: {
