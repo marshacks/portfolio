@@ -12,25 +12,28 @@ export const ui = {
     nav: { work: 'Работы', about: 'Обо мне', contacts: 'Контакты' },
 
     home: {
-      available: 'Открыт к новым проектам',
-      heroStart: 'Проектирую интерфейсы,',
-      heroAccent: 'которыми приятно',
-      heroEnd: 'пользоваться',
-      lead: '{name} — {role}, {city}. Помогаю продуктам становиться понятнее: от исследования до дизайн-системы и передачи в разработку.',
+      available: 'Открыт к предложениям о работе',
+      heroStart: 'Проектирую сложные интерфейсы',
+      heroAccent: 'и довожу их',
+      heroEnd: 'до продакшена',
+      lead: '{name} — {role}, {city}. 6 лет в продуктовой команде GameSport, где платформа выросла до 30 млн пользователей. Проектирую UI и дизайн-системы и сам реализую интерфейс во фронтенде с AI-агентами — через код-ревью и релизы команды.',
       viewWork: 'Смотреть работы',
       contact: 'Связаться',
+      statsAria: 'Результаты в цифрах',
       featured: 'Избранные работы',
       allCases: 'Все кейсы →',
-      servicesTitle: 'Чем могу помочь',
-      ctaTitle: 'Есть задача? Давайте обсудим',
+      servicesTitle: 'Что я делаю',
+      ctaTitle: 'Ищете дизайнера, который доводит интерфейс до прода?',
+      ctaText: 'Открыт к полной занятости: офис, гибрид или удалённо.',
       ctaButton: 'Написать в',
+      ctaCv: 'Резюме (PDF)',
     },
 
     work: {
       title: 'Работы',
       description: 'Кейсы: интерфейсы веб-сервисов, мобильных приложений и дизайн-системы.',
       eyebrow: 'Портфолио',
-      lead: 'Отобранные проекты с описанием задачи, процесса и результата.',
+      lead: 'Отобранные проекты: задача, процесс, решение и результат. Подробнее о каждом — на портфолио-ревью.',
     },
 
     case: {
@@ -45,16 +48,20 @@ export const ui = {
 
     about: {
       title: 'Обо мне',
-      description: '{name} — {role}. Опыт, навыки и подход к работе.',
+      description: '{name} — {role}. Опыт, навыки, формат работы и резюме.',
       eyebrow: 'Обо мне',
       hello: 'Привет! Я',
       paragraphs: [
-        'Я {role} с опытом больше 6 лет. Работаю с продуктами, где важно разобраться в сложной логике и сделать её простой для пользователя.',
-        'Начинаю с вопросов: кто пользователь, какую задачу он решает и где спотыкается. Дальше — сценарии, прототипы, тестирование и только потом визуал. Тесно работаю с разработкой: собираю компоненты так, чтобы их было удобно переносить в код.',
+        'Продуктовый дизайнер сложных B2B- и B2C-интерфейсов: CRM-системы, партнёрские программы, рекламные платформы, киберспортивные сервисы и аналитика. В дизайне больше 20 лет — от веб-дизайна и арт-дирекшна до продуктовой команды.',
+        'Последние 6 лет работал в GameSport: команда из 40 человек, платформа выросла с нескольких сотен тысяч до 30 млн пользователей. Сам проектирую UI и дизайн-системы и довожу интерфейс до рабочего фронтенда через AI-агентов — с код-ревью и релизным процессом команды в GitLab.',
+        'UX-анализ и проверку гипотез провожу с помощью LLM, но решения в интерфейсе принимаю сам. Люблю сложные многоуровневые продукты: интерфейсы для меня понятие широкое — даже у чайника есть интерфейс. Вне работы — робототехника, фото и видео, резьба по дереву, походы и рыбалка.',
       ],
       cv: 'Скачать резюме (PDF)',
       contacts: 'Контакты',
       experience: 'Опыт',
+      experienceTotal: '22 года в дизайне',
+      workFormat: 'Формат работы',
+      education: 'Образование и языки',
       skills: 'Навыки и инструменты',
     },
 
@@ -64,7 +71,7 @@ export const ui = {
       eyebrow: 'Контакты',
       headingLine1: 'Давайте',
       headingLine2: 'поработаем вместе',
-      lead: 'Быстрее всего отвечаю в Telegram. Расскажите о задаче, сроках и бюджете — вернусь с ответом в течение дня.',
+      lead: 'Открыт к предложениям о полной занятости — офис, гибрид или удалённо, Санкт-Петербург. Быстрее всего отвечаю в Telegram: расскажите о команде, продукте и задачах — отвечу в течение дня.',
     },
   },
 
@@ -77,25 +84,28 @@ export const ui = {
     nav: { work: 'Work', about: 'About', contacts: 'Contact' },
 
     home: {
-      available: 'Available for new projects',
-      heroStart: 'I design interfaces',
-      heroAccent: 'people enjoy',
-      heroEnd: 'using',
-      lead: '{name} — {role}, {city}. I help products become clearer: from research to design systems and developer handoff.',
+      available: 'Open to job offers',
+      heroStart: 'I design complex interfaces',
+      heroAccent: 'and ship them',
+      heroEnd: 'to production',
+      lead: '{name} — {role}, {city}. 6 years in the GameSport product team, where the platform grew to 30 million users. I design UI and design systems and build the interface in the frontend myself with AI agents — through code review and the team’s releases.',
       viewWork: 'View work',
       contact: 'Get in touch',
+      statsAria: 'Results in numbers',
       featured: 'Selected work',
       allCases: 'All case studies →',
-      servicesTitle: 'How I can help',
-      ctaTitle: 'Have a project? Let’s talk',
+      servicesTitle: 'What I do',
+      ctaTitle: 'Looking for a designer who ships interfaces to production?',
+      ctaText: 'Open to full-time roles: on-site, hybrid or remote.',
       ctaButton: 'Message me on',
+      ctaCv: 'CV (PDF)',
     },
 
     work: {
       title: 'Work',
       description: 'Case studies: interfaces for web services, mobile apps and design systems.',
       eyebrow: 'Portfolio',
-      lead: 'Selected projects with the problem, process and outcome.',
+      lead: 'Selected projects: problem, process, solution and outcome. More detail on each in a portfolio review.',
     },
 
     case: {
@@ -110,16 +120,20 @@ export const ui = {
 
     about: {
       title: 'About',
-      description: '{name} — {role}. Experience, skills and approach.',
+      description: '{name} — {role}. Experience, skills, work preferences and CV.',
       eyebrow: 'About',
       hello: 'Hi! I’m',
       paragraphs: [
-        'I’m a {role} with over 6 years of experience. I work on products where complex logic has to be untangled and made simple for the user.',
-        'I start with questions: who the user is, what they are trying to do and where they get stuck. Then come flows, prototypes and testing — and only then visuals. I work closely with developers and build components so they translate easily into code.',
+        'A product designer for complex B2B and B2C interfaces: CRM systems, affiliate programs, ad platforms, esports services and analytics. Over 20 years in design — from web design and art direction to a product team.',
+        'For the last 6 years I worked at GameSport: a 40-person team where the platform grew from a few hundred thousand to 30 million users. I design UI and design systems myself and take the interface all the way to a working frontend with AI agents — through code review and the team’s release process in GitLab.',
+        'I use LLMs for UX analysis and hypothesis testing, but the interface decisions are mine. I love complex, multi-layered products: to me “interface” is a broad idea — even a kettle has one. Outside work: robotics, photo and video, woodcarving, hiking and fishing.',
       ],
       cv: 'Download CV (PDF)',
       contacts: 'Contact',
       experience: 'Experience',
+      experienceTotal: '22 years in design',
+      workFormat: 'Work preferences',
+      education: 'Education & languages',
       skills: 'Skills & tools',
     },
 
@@ -129,7 +143,7 @@ export const ui = {
       eyebrow: 'Contact',
       headingLine1: 'Let’s',
       headingLine2: 'work together',
-      lead: 'Telegram is the fastest way to reach me. Tell me about the project, timeline and budget — I’ll get back to you within a day.',
+      lead: 'Open to full-time roles — on-site, hybrid or remote, Saint Petersburg. Telegram is the fastest way to reach me: tell me about the team, the product and the role — I’ll reply within a day.',
     },
   },
 };

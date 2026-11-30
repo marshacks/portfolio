@@ -3,7 +3,7 @@
 import type { Lang } from '../i18n/config';
 
 export const site = {
-  available: true, // показывает плашку «Открыт к проектам»
+  available: true, // показывает плашку «Открыт к предложениям о работе»
   email: 'marshacks@gmail.com',
   contacts: [
     { label: 'Telegram', value: '@NidTefes', href: 'https://t.me/NidTefes' },
@@ -18,14 +18,14 @@ export const site = {
       role: 'UI/UX дизайнер · Design Engineer (AI-assisted)',
       city: 'Санкт-Петербург',
       description:
-        'UI/UX дизайнер · Design Engineer (AI-assisted): интерфейсы веб-сервисов и мобильных приложений, дизайн-системы. Портфолио и контакты.',
+        'UI/UX дизайнер и Design Engineer (AI-assisted): сложные B2B и B2C интерфейсы, дизайн-системы и фронтенд на React с AI-агентами. Портфолио, опыт и резюме.',
     },
     en: {
       name: 'Marat Seyfetdinov',
       role: 'UI/UX Designer · Design Engineer (AI-assisted)',
       city: 'Saint Petersburg',
       description:
-        'UI/UX Designer · Design Engineer (AI-assisted): interfaces for web services and mobile apps, design systems. Portfolio and contacts.',
+        'UI/UX Designer and Design Engineer (AI-assisted): complex B2B and B2C interfaces, design systems and React frontend built with AI agents. Portfolio, experience and CV.',
     },
   },
 };

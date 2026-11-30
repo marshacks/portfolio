@@ -14,7 +14,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = ui[lang].home;
 const site = getSite(lang);
-const { services } = content[lang];
+const { services, stats } = content[lang];
 
 const cases = await getCases(lang);
 const featured = cases.filter((c) => c.data.featured).slice(0, 4);
@@ -40,6 +40,16 @@ const list = featured.length ? featured : cases.slice(0, 4);
       <a class="btn" href={localizePath('/work/', lang)}>{t.viewWork}</a>
       <a class="btn btn--ghost" href={localizePath('/contacts/', lang)}>{t.contact}</a>
     </div>
+    <dl class="stats" aria-label={t.statsAria}>
+      {
+        stats.map((s) => (
+          <div class="stat">
+            <dt class="muted">{s.label}</dt>
+            <dd>{s.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
   </section>
 
   <section class="section container" aria-labelledby="work-title">
@@ -70,9 +80,13 @@ const list = featured.length ? featured : cases.slice(0, 4);
   <section class="section container">
     <div class="cta reveal">
       <h2>{t.ctaTitle}</h2>
-      <a class="btn" href={site.contacts[0].href} target="_blank" rel="noopener">
-        {t.ctaButton} {site.contacts[0].label}
-      </a>
+      <p class="cta__text">{t.ctaText}</p>
+      <div class="cta__actions">
+        <a class="btn" href={site.contacts[0].href} target="_blank" rel="noopener">
+          {t.ctaButton} {site.contacts[0].label}
+        </a>
+        <a class="btn btn--on-accent" href={site.cv} target="_blank" rel="noopener">{t.ctaCv}</a>
+      </div>
     </div>
   </section>
 </Base>
@@ -108,8 +122,9 @@ const list = featured.length ? featured : cases.slice(0, 4);
     }
   }
   .hero__title {
-    font-size: var(--fs-hero);
-    max-width: 14ch;
+    font-size: clamp(2rem, 0.8rem + 3.6vw, 4.25rem);
+    max-width: 24ch;
+    text-wrap: balance;
     animation: rise 1s var(--ease) both;
   }
   .hero__accent {
@@ -127,6 +142,33 @@ const list = featured.length ? featured : cases.slice(0, 4);
     gap: var(--space-3);
     margin-top: var(--space-7);
     animation: rise 1s 0.24s var(--ease) both;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-5);
+    margin: var(--space-8) 0 0;
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--c-line);
+    animation: rise 1s 0.36s var(--ease) both;
+  }
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+  .stat dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-xl);
+    line-height: 1;
+    color: var(--c-accent);
+  }
+  .stat dt {
+    font-size: var(--fs-sm);
+    line-height: 1.4;
+    max-width: 22ch;
   }
   @keyframes rise {
     from {
@@ -164,7 +206,7 @@ const list = featured.length ? featured : cases.slice(0, 4);
 
   .services {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: var(--space-6);
     list-style: none;
     margin: var(--space-7) 0 0;
@@ -198,18 +240,36 @@ const list = featured.length ? featured : cases.slice(0, 4);
   }
   .cta h2 {
     font-size: var(--fs-2xl);
-    max-width: 16ch;
+    max-width: 20ch;
+  }
+  .cta__text {
+    font-size: var(--fs-lg);
+    opacity: 0.85;
+    margin-top: calc(var(--space-3) * -1);
+  }
+  .cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
   }
   .cta .btn {
     background: var(--c-accent-ink);
     color: var(--c-accent);
     border-color: var(--c-accent-ink);
   }
+  .cta .btn--on-accent {
+    background: transparent;
+    color: var(--c-accent-ink);
+  }
 
   @media (max-width: 900px) {
     .grid,
     .services {
       grid-template-columns: 1fr;
+    }
+    .stats {
+      grid-template-columns: repeat(2, 1fr);
+      row-gap: var(--space-6);
     }
     .grid {
       gap: var(--space-7);

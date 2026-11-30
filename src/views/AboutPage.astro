@@ -12,7 +12,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = ui[lang].about;
 const site = getSite(lang);
-const { experience, skills } = content[lang];
+const { experience, skills, workFormat, education } = content[lang];
 ---
 
 <Base title={t.title} description={fill(t.description, site)}>
@@ -30,24 +30,58 @@ const { experience, skills } = content[lang];
     </div>
 
     <div class="about__block reveal">
-      <h2>{t.experience}</h2>
-      <ul class="exp">
+      <div>
+        <h2>{t.experience}</h2>
+        <p class="muted block__note">{t.experienceTotal}</p>
+      </div>
+      <ol class="exp">
         {
-          experience.map((e) => (
-            <li>
-              <span class="muted">{e.period}</span>
-              <strong>{e.position}</strong>
-              <span class="muted">{e.company}</span>
+          experience.map((e, i) => (
+            <li class:list={['exp__item', { 'exp__item--main': i === 0 }]}>
+              <p class="exp__period muted">{e.period}</p>
+              <div class="exp__body">
+                <h3>{e.position}</h3>
+                <p class="exp__company">{e.company}</p>
+                <p class="muted">{e.summary}</p>
+                {e.highlights.length > 0 && (
+                  <ul class="exp__highlights">
+                    {e.highlights.map((h) => <li>{h}</li>)}
+                  </ul>
+                )}
+              </div>
             </li>
           ))
         }
-      </ul>
+      </ol>
     </div>
 
     <div class="about__block reveal">
       <h2>{t.skills}</h2>
-      <ul class="skills">
-        {skills.map((s) => <li class="tag">{s}</li>)}
+      <div class="skill-groups">
+        {
+          skills.map((g) => (
+            <div class="skill-group">
+              <p class="eyebrow">{g.group}</p>
+              <ul class="skills">
+                {g.items.map((s) => <li class="tag">{s}</li>)}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="about__block reveal">
+      <h2>{t.workFormat}</h2>
+      <ul class="plain">
+        {workFormat.map((w) => <li>{w}</li>)}
+      </ul>
+    </div>
+
+    <div class="about__block reveal">
+      <h2>{t.education}</h2>
+      <ul class="plain">
+        {education.map((e) => <li>{e}</li>)}
       </ul>
     </div>
   </section>
@@ -88,18 +122,67 @@ const { experience, skills } = content[lang];
   .about__block h2 {
     font-size: var(--fs-xl);
   }
+  .block__note {
+    margin-top: var(--space-2);
+  }
   .exp {
     display: grid;
-    gap: var(--space-5);
+    gap: var(--space-6);
     list-style: none;
     margin: 0;
     padding: 0;
   }
-  .exp li {
+  .exp__item {
     display: grid;
-    grid-template-columns: 160px 1fr auto;
+    grid-template-columns: 120px 1fr;
     gap: var(--space-4);
     align-items: baseline;
+  }
+  .exp__item--main .exp__body {
+    padding: var(--space-5);
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-m);
+  }
+  .exp__body {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .exp__body h3 {
+    font-size: var(--fs-lg);
+    line-height: 1.25;
+  }
+  .exp__company {
+    font-weight: 600;
+    color: var(--c-accent);
+  }
+  .exp__highlights {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    padding-left: 1.2em;
+  }
+  .exp__highlights li::marker {
+    color: var(--c-accent);
+  }
+  .exp__highlights li:last-child {
+    font-weight: 600;
+  }
+  .skill-groups {
+    display: grid;
+    gap: var(--space-5);
+  }
+  .skill-group {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .plain {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-lg);
   }
   .skills {
     display: flex;
@@ -113,9 +196,9 @@ const { experience, skills } = content[lang];
     .about__block {
       grid-template-columns: 1fr;
     }
-    .exp li {
+    .exp__item {
       grid-template-columns: 1fr;
-      gap: var(--space-1);
+      gap: var(--space-2);
     }
   }
 </style>
