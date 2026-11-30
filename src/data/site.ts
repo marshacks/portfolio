@@ -1,17 +1,15 @@
 // Все личные данные сайта — в одном месте. Замените заглушки на свои.
 export const site = {
-  name: 'Имя Фамилия',
-  role: 'UI/UX дизайнер',
-  city: 'Москва',
+  name: 'Марат Сейфетдинов',
+  role: 'UI/UX дизайнер · Design Engineer (AI-assisted)',
+  city: 'Санкт-Петербург',
   description:
-    'UI/UX дизайнер: интерфейсы веб-сервисов и мобильных приложений, дизайн-системы. Портфолио и контакты.',
+    'UI/UX дизайнер · Design Engineer (AI-assisted): интерфейсы веб-сервисов и мобильных приложений, дизайн-системы. Портфолио и контакты.',
   available: true, // показывает плашку «Открыт к проектам»
-  email: 'hello@example.ru',
+  email: 'marshacks@gmail.com',
   contacts: [
-    { label: 'Telegram', value: '@username', href: 'https://t.me/username' },
-    { label: 'Email', value: 'hello@example.ru', href: 'mailto:hello@example.ru' },
-    { label: 'Behance', value: 'behance.net/username', href: 'https://www.behance.net/username' },
-    { label: 'Dribbble', value: 'dribbble.com/username', href: 'https://dribbble.com/username' },
+    { label: 'Telegram', value: '@NidTefes', href: 'https://t.me/username' },
+    { label: 'Email', value: 'marshacks@gmail.com', href: 'mailto:marshacks@gmail.com' },
   ],
   // Положите файл в public/cv.pdf
   cv: '/cv.pdf',
