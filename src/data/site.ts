@@ -8,7 +8,7 @@ export const site = {
   available: true, // показывает плашку «Открыт к проектам»
   email: 'marshacks@gmail.com',
   contacts: [
-    { label: 'Telegram', value: '@NidTefes', href: 'https://t.me/username' },
+    { label: 'Telegram', value: '@NidTefes', href: 'https://t.me/NidTefes' },
     { label: 'Email', value: 'marshacks@gmail.com', href: 'mailto:marshacks@gmail.com' },
   ],
   // Положите файл в public/cv.pdf
