@@ -1,0 +1,16 @@
+---
+import CasePage from '../../../views/CasePage.astro';
+import { getCases, caseSlug } from '../../../lib/cases';
+
+export async function getStaticPaths() {
+  const cases = await getCases('en');
+  return cases.map((entry, i) => ({
+    params: { id: caseSlug(entry) },
+    props: { entry, next: cases[(i + 1) % cases.length] },
+  }));
+}
+
+const { entry, next } = Astro.props;
+---
+
+<CasePage lang="en" entry={entry} next={next} />

@@ -1,0 +1,121 @@
+---
+import Base from '../layouts/Base.astro';
+import { getSite } from '../data/site';
+import { content } from '../data/content';
+import { localizePath, type Lang } from '../i18n/config';
+import { ui, fill } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].about;
+const site = getSite(lang);
+const { experience, skills } = content[lang];
+---
+
+<Base title={t.title} description={fill(t.description, site)}>
+  <section class="container about">
+    <div class="about__intro">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h1>{t.hello} {site.name.split(' ')[0]}</h1>
+      <div class="text">
+        {t.paragraphs.map((p) => <p>{fill(p, site)}</p>)}
+      </div>
+      <div class="actions">
+        <a class="btn" href={site.cv} target="_blank" rel="noopener">{t.cv}</a>
+        <a class="btn btn--ghost" href={localizePath('/contacts/', lang)}>{t.contacts}</a>
+      </div>
+    </div>
+
+    <div class="about__block reveal">
+      <h2>{t.experience}</h2>
+      <ul class="exp">
+        {
+          experience.map((e) => (
+            <li>
+              <span class="muted">{e.period}</span>
+              <strong>{e.position}</strong>
+              <span class="muted">{e.company}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="about__block reveal">
+      <h2>{t.skills}</h2>
+      <ul class="skills">
+        {skills.map((s) => <li class="tag">{s}</li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about {
+    display: grid;
+    gap: var(--space-8);
+    padding-block: var(--space-9);
+  }
+  .about__intro {
+    display: grid;
+    gap: var(--space-5);
+  }
+  h1 {
+    font-size: var(--fs-hero);
+  }
+  .text {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 62ch;
+    font-size: var(--fs-lg);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+  }
+  .about__block {
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) 2fr;
+    gap: var(--space-6);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--c-line);
+  }
+  .about__block h2 {
+    font-size: var(--fs-xl);
+  }
+  .exp {
+    display: grid;
+    gap: var(--space-5);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .exp li {
+    display: grid;
+    grid-template-columns: 160px 1fr auto;
+    gap: var(--space-4);
+    align-items: baseline;
+  }
+  .skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  @media (max-width: 760px) {
+    .about__block {
+      grid-template-columns: 1fr;
+    }
+    .exp li {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+    }
+  }
+</style>

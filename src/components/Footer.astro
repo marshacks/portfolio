@@ -1,5 +1,8 @@
 ---
-import { site } from '../data/site';
+import { getSite } from '../data/site';
+import { getLang } from '../i18n/config';
+
+const site = getSite(getLang(Astro.url));
 const year = new Date().getFullYear();
 ---
 

@@ -1,18 +1,20 @@
 ---
 import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
+import { caseSlug, type CaseEntry } from '../lib/cases';
+import { getLang, localizePath } from '../i18n/config';
 
 interface Props {
-  entry: CollectionEntry<'cases'>;
+  entry: CaseEntry;
   large?: boolean;
 }
 
 const { entry, large = false } = Astro.props;
 const { title, summary, cover, coverAlt, accent, tags, year } = entry.data;
+const href = localizePath(`/work/${caseSlug(entry)}/`, getLang(Astro.url));
 ---
 
 <article class:list={['card', 'reveal', { 'card--large': large }]} style={`--accent: ${accent}`}>
-  <a class="card__link" href={`/work/${entry.id}/`}>
+  <a class="card__link" href={href}>
     <div class="card__media">
       <Image
         src={cover}

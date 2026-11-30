@@ -1,13 +1,21 @@
 ---
+// GitHub Pages отдаёт одну страницу 404 для всех языков, поэтому текст на обоих.
 import Base from '../layouts/Base.astro';
 ---
 
-<Base title="Страница не найдена">
+<Base title="Страница не найдена · Page not found">
   <section class="container nf">
     <p class="code">404</p>
-    <h1>Такой страницы нет</h1>
-    <p class="muted">Возможно, её переместили или в адресе опечатка.</p>
-    <a class="btn" href="/">На главную</a>
+    <div class="nf__text">
+      <h1>Такой страницы нет</h1>
+      <p class="muted">Возможно, её переместили или в адресе опечатка.</p>
+      <a class="btn" href="/">На главную</a>
+    </div>
+    <div class="nf__text" lang="en">
+      <h2>Page not found</h2>
+      <p class="muted">It may have been moved, or there’s a typo in the address.</p>
+      <a class="btn btn--ghost" href="/en/">Go to homepage</a>
+    </div>
   </section>
 </Base>
 
@@ -15,9 +23,14 @@ import Base from '../layouts/Base.astro';
   .nf {
     display: grid;
     justify-items: start;
-    gap: var(--space-5);
+    gap: var(--space-7);
     padding-block: var(--space-9);
     min-height: 60vh;
+  }
+  .nf__text {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-4);
   }
   .code {
     font-family: var(--font-display);
@@ -25,7 +38,8 @@ import Base from '../layouts/Base.astro';
     line-height: 1;
     color: var(--c-accent);
   }
-  h1 {
+  h1,
+  h2 {
     font-size: var(--fs-2xl);
   }
 </style>

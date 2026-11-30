@@ -1,10 +1,8 @@
-// Все личные данные сайта — в одном месте. Замените заглушки на свои.
+// Все личные данные сайта — в одном месте.
+// ВАЖНО: тексты есть на двух языках. Меняете русский — обновите и английский.
+import type { Lang } from '../i18n/config';
+
 export const site = {
-  name: 'Марат Сейфетдинов',
-  role: 'UI/UX дизайнер · Design Engineer (AI-assisted)',
-  city: 'Санкт-Петербург',
-  description:
-    'UI/UX дизайнер · Design Engineer (AI-assisted): интерфейсы веб-сервисов и мобильных приложений, дизайн-системы. Портфолио и контакты.',
   available: true, // показывает плашку «Открыт к проектам»
   email: 'marshacks@gmail.com',
   contacts: [
@@ -13,10 +11,27 @@ export const site = {
   ],
   // Положите файл в public/cv.pdf
   cv: '/cv.pdf',
+
+  i18n: {
+    ru: {
+      name: 'Марат Сейфетдинов',
+      role: 'UI/UX дизайнер · Design Engineer (AI-assisted)',
+      city: 'Санкт-Петербург',
+      description:
+        'UI/UX дизайнер · Design Engineer (AI-assisted): интерфейсы веб-сервисов и мобильных приложений, дизайн-системы. Портфолио и контакты.',
+    },
+    en: {
+      name: 'Marat Seyfetdinov',
+      role: 'UI/UX Designer · Design Engineer (AI-assisted)',
+      city: 'Saint Petersburg',
+      description:
+        'UI/UX Designer · Design Engineer (AI-assisted): interfaces for web services and mobile apps, design systems. Portfolio and contacts.',
+    },
+  },
 };
 
-export const nav = [
-  { label: 'Работы', href: '/work/' },
-  { label: 'Обо мне', href: '/about/' },
-  { label: 'Контакты', href: '/contacts/' },
-];
+/** Данные сайта для нужного языка: общие поля + переведённые. */
+export function getSite(lang: Lang) {
+  const { i18n, ...common } = site;
+  return { ...common, ...i18n[lang] };
+}
