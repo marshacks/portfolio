@@ -1,0 +1,215 @@
+---
+import Base from '../layouts/Base.astro';
+import CaseCard from '../components/CaseCard.astro';
+import { getCases } from '../lib/cases';
+import { site } from '../data/site';
+
+const cases = await getCases();
+const featured = cases.filter((c) => c.data.featured).slice(0, 4);
+const list = featured.length ? featured : cases.slice(0, 4);
+
+const services = [
+  { title: 'Продуктовый дизайн', text: 'Исследование, сценарии, прототипы и финальные макеты веб-сервисов и приложений.' },
+  { title: 'Дизайн-системы', text: 'Токены, библиотеки компонентов в Figma, документация для разработки.' },
+  { title: 'Редизайн', text: 'Аудит интерфейса, поиск проблем в UX, обновление визуального языка продукта.' },
+];
+---
+
+<Base>
+  <section class="hero container">
+    {
+      site.available && (
+        <p class="status">
+          <span class="status__dot" aria-hidden="true" />
+          Открыт к новым проектам
+        </p>
+      )
+    }
+    <h1 class="hero__title">
+      Проектирую интерфейсы,<br />
+      <span class="hero__accent">которыми приятно</span> пользоваться
+    </h1>
+    <p class="hero__lead muted">
+      {site.name}, {site.role} ({site.city}). Помогаю продуктам становиться понятнее:
+      от исследования до дизайн-системы и передачи в разработку.
+    </p>
+    <div class="hero__actions">
+      <a class="btn" href="/work/">Смотреть работы</a>
+      <a class="btn btn--ghost" href="/contacts/">Связаться</a>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="work-title">
+    <div class="section-head">
+      <h2 id="work-title" class="section-title">Избранные работы</h2>
+      <a class="more" href="/work/">Все кейсы →</a>
+    </div>
+    <div class="grid">
+      {list.map((entry, i) => <CaseCard entry={entry} large={i === 0} />)}
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="services-title">
+    <h2 id="services-title" class="section-title">Чем могу помочь</h2>
+    <ol class="services">
+      {
+        services.map((s, i) => (
+          <li class="service reveal">
+            <span class="service__num">0{i + 1}</span>
+            <h3>{s.title}</h3>
+            <p class="muted">{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section container">
+    <div class="cta reveal">
+      <h2>Есть задача? Давайте обсудим</h2>
+      <a class="btn" href={site.contacts[0].href} target="_blank" rel="noopener">
+        Написать в {site.contacts[0].label}
+      </a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-block: clamp(var(--space-8), 14vw, 180px) var(--space-8);
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-6);
+    padding: 6px 14px;
+    border: 1px solid var(--c-line);
+    border-radius: 999px;
+    font-size: var(--fs-sm);
+  }
+  .status__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c-ok);
+    box-shadow: 0 0 0 0 var(--c-ok);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    70% {
+      box-shadow: 0 0 0 8px transparent;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+  .hero__title {
+    font-size: var(--fs-hero);
+    max-width: 14ch;
+    animation: rise 1s var(--ease) both;
+  }
+  .hero__accent {
+    color: var(--c-accent);
+  }
+  .hero__lead {
+    max-width: 56ch;
+    margin-top: var(--space-6);
+    font-size: var(--fs-lg);
+    animation: rise 1s 0.12s var(--ease) both;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-7);
+    animation: rise 1s 0.24s var(--ease) both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+  }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-4);
+    margin-bottom: var(--space-7);
+  }
+  .section-title {
+    font-size: var(--fs-2xl);
+  }
+  .more {
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .more:hover {
+    color: var(--c-accent);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-8) var(--space-6);
+  }
+  .grid > :global(.card--large) {
+    grid-column: 1 / -1;
+  }
+
+  .services {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-6);
+    list-style: none;
+    margin: var(--space-7) 0 0;
+    padding: 0;
+  }
+  .service {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-m);
+  }
+  .service h3 {
+    font-size: var(--fs-lg);
+  }
+  .service__num {
+    font-family: var(--font-display);
+    color: var(--c-accent);
+  }
+
+  .cta {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-6);
+    padding: clamp(var(--space-6), 6vw, var(--space-8));
+    border-radius: var(--radius-l);
+    background: var(--c-accent);
+    color: var(--c-accent-ink);
+  }
+  .cta h2 {
+    font-size: var(--fs-2xl);
+    max-width: 16ch;
+  }
+  .cta .btn {
+    background: var(--c-accent-ink);
+    color: var(--c-accent);
+    border-color: var(--c-accent-ink);
+  }
+
+  @media (max-width: 900px) {
+    .grid,
+    .services {
+      grid-template-columns: 1fr;
+    }
+    .grid {
+      gap: var(--space-7);
+    }
+  }
+</style>

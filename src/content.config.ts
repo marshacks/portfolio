@@ -1,0 +1,26 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+// Каждый кейс — отдельный .mdx файл в src/content/cases/
+const cases = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/cases' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      summary: z.string(),
+      client: z.string(),
+      role: z.string(),
+      year: z.number(),
+      duration: z.string().optional(),
+      tags: z.array(z.string()).default([]),
+      cover: image(),
+      coverAlt: z.string(),
+      accent: z.string().default('#5b5bf0'),
+      order: z.number().default(100), // меньше — выше в списке
+      featured: z.boolean().default(false), // показывать на главной
+      draft: z.boolean().default(false), // скрыть с сайта
+    }),
+});
+
+export const collections = { cases };

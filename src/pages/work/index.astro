@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import CaseCard from '../../components/CaseCard.astro';
+import { getCases } from '../../lib/cases';
+
+const cases = await getCases();
+
+const plural = (n: number) => {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'кейс';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'кейса';
+  return 'кейсов';
+};
+---
+
+<Base title="Работы" description="Кейсы: интерфейсы веб-сервисов, мобильных приложений и дизайн-системы.">
+  <section class="container page-head">
+    <p class="eyebrow">Портфолио · {cases.length} {plural(cases.length)}</p>
+    <h1>Работы</h1>
+    <p class="muted lead">Отобранные проекты с описанием задачи, процесса и результата.</p>
+  </section>
+
+  <section class="container grid">
+    {cases.map((entry) => <CaseCard entry={entry} />)}
+  </section>
+</Base>
+
+<style>
+  .page-head {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-9) var(--space-8);
+  }
+  .page-head h1 {
+    font-size: var(--fs-hero);
+  }
+  .lead {
+    max-width: 50ch;
+    font-size: var(--fs-lg);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-8) var(--space-6);
+    padding-bottom: var(--space-9);
+  }
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-7);
+    }
+  }
+</style>
