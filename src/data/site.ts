@@ -15,17 +15,17 @@ export const site = {
   i18n: {
     ru: {
       name: 'Марат Сейфетдинов',
-      role: 'UI/UX дизайнер · Design Engineer (AI-assisted)',
+      role: 'UI/WEB дизайнер · Design Engineer (AI-assisted)',
       city: 'Санкт-Петербург',
       description:
-        'UI/UX дизайнер и Design Engineer (AI-assisted): сложные B2B и B2C интерфейсы, дизайн-системы и фронтенд на React с AI-агентами. Портфолио, опыт и резюме.',
+        'UI/WEB дизайнер и Design Engineer (AI-assisted): сложные B2B и B2C интерфейсы, дизайн-системы и фронтенд на React с AI-агентами. Портфолио, опыт и резюме.',
     },
     en: {
       name: 'Marat Seyfetdinov',
-      role: 'UI/UX Designer · Design Engineer (AI-assisted)',
+      role: 'UI/Web Designer · Design Engineer (AI-assisted)',
       city: 'Saint Petersburg',
       description:
-        'UI/UX Designer and Design Engineer (AI-assisted): complex B2B and B2C interfaces, design systems and React frontend built with AI agents. Portfolio, experience and CV.',
+        'UI/Web Designer and Design Engineer (AI-assisted): complex B2B and B2C interfaces, design systems and React frontend built with AI agents. Portfolio, experience and CV.',
     },
   },
 };
