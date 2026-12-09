@@ -3,18 +3,10 @@
 
 export const content = {
   ru: {
-    // Цифры на главной — из резюме
-    stats: [
-      { value: '30 млн', label: 'пользователей у платформы GameSport' },
-      { value: '200+', label: 'экранов выпущено в прод через AI-процесс' },
-      { value: '≈3×', label: 'быстрее цикл «идея → интерфейс в проде»' },
-      { value: '50+', label: 'критичных UX-проблем найдено до разработки' },
-    ],
-
     services: [
       {
-        title: 'Сложные B2B и B2C интерфейсы',
-        text: 'CRM, партнёрские программы, рекламные платформы и арбитраж трафика: логика взаимодействия разных ролей, личные кабинеты, дашборды аналитики.',
+        title: 'B2B и B2C интерфейсы',
+        text: 'Web и mobile приложения и сервисы, CRM, партнёрские программы, рекламные платформы и арбитраж трафика: логика взаимодействия разных ролей, личные кабинеты, дашборды аналитики.',
       },
       {
         title: 'Дизайн-системы',
@@ -34,7 +26,7 @@ export const content = {
       {
         period: '2020 — 2026',
         company: 'GameSport · WebMasters Russia',
-        position: 'UI/UX дизайнер · Design Engineer (AI-assisted)',
+        position: 'UI/WEB дизайнер · Design Engineer (AI-assisted)',
         summary:
           'Продуктовая команда из 40 человек: продакт-менеджеры, фронтенд- и бэкенд-разработчики, аналитики. Платформа выросла с нескольких сотен тысяч до 30 млн пользователей; кроме основного продукта — участие в других продуктах компании.',
         highlights: [
@@ -48,7 +40,7 @@ export const content = {
       {
         period: '2019 — 2020',
         company: 'Reelmotion Games',
-        position: 'UI/UX дизайнер',
+        position: 'UI/WEB дизайнер',
         summary:
           'Интерфейсы веб-приложений и сервисов, CRM-система, личные кабинеты для разных ролей. Дизайн-система, user flow, прототипы и UI-kit в Figma.',
         highlights: [],
@@ -73,7 +65,7 @@ export const content = {
 
     workFormat: [
       'Полная занятость',
-      'Офис, гибрид или удалённо',
+      'Желательно удалённо, но рассмотрю офис или гибрид',
       'Санкт-Петербург, готов к командировкам',
     ],
 
@@ -99,17 +91,10 @@ export const content = {
   },
 
   en: {
-    stats: [
-      { value: '30M', label: 'users on the GameSport platform' },
-      { value: '200+', label: 'screens shipped to production via an AI workflow' },
-      { value: '≈3×', label: 'faster from idea to interface in production' },
-      { value: '50+', label: 'critical UX issues caught before development' },
-    ],
-
     services: [
       {
-        title: 'Complex B2B & B2C interfaces',
-        text: 'CRMs, affiliate programs, ad platforms and traffic arbitrage: multi-role interaction logic, user dashboards and analytics.',
+        title: 'B2B & B2C interfaces',
+        text: 'Web and mobile apps and services, CRMs, affiliate programs, ad platforms and traffic arbitrage: multi-role interaction logic, user dashboards and analytics.',
       },
       {
         title: 'Design systems',
@@ -129,7 +114,7 @@ export const content = {
       {
         period: '2020 — 2026',
         company: 'GameSport · WebMasters Russia',
-        position: 'UI/UX Designer · Design Engineer (AI-assisted)',
+        position: 'UI/Web Designer · Design Engineer (AI-assisted)',
         summary:
           'A 40-person product team of product managers, frontend and backend developers and analysts. The platform grew from a few hundred thousand to 30 million users; I also contributed to the company’s other products.',
         highlights: [
@@ -143,7 +128,7 @@ export const content = {
       {
         period: '2019 — 2020',
         company: 'Reelmotion Games',
-        position: 'UI/UX Designer',
+        position: 'UI/Web Designer',
         summary:
           'Interfaces for web apps and services, a CRM system and dashboards for different user roles. Design system, user flows, prototypes and UI kit in Figma.',
         highlights: [],
@@ -168,7 +153,7 @@ export const content = {
 
     workFormat: [
       'Full-time',
-      'On-site, hybrid or remote',
+      'Remote preferred, but open to on-site or hybrid',
       'Saint Petersburg, open to business travel',
     ],
 
