@@ -10,25 +10,25 @@ cover: ../../../assets/cases/gsb/gsb-a80e68.jpg
 coverAlt: Betting simulator
 gallery:
   - src: ../../../assets/cases/gsb/gsb1-8b5521.jpg
-    alt: Start page
+    alt: Home page
   - src: ../../../assets/cases/gsb/image-e7afb6.jpg
-    alt: Home, screens
+    alt: Home page screens
   - src: ../../../assets/cases/gsb/image-890a3d.jpg
-    alt: Assignments, quests
+    alt: Tasks & quests
   - src: ../../../assets/cases/gsb/image-be6c9b.jpg
     alt: Events
   - src: ../../../assets/cases/gsb/image-6b09fe.jpg
     alt: Shop
   - src: ../../../assets/cases/gsb/image-aa5eb6.jpg
-    alt: Pikems
+    alt: Pick'ems
   - src: ../../../assets/cases/gsb/image-3bcd10.jpg
-    alt: Forecasts
+    alt: Predictions
   - src: ../../../assets/cases/gsb/image-ac87e1.jpg
     alt: Profiles
   - src: ../../../assets/cases/gsb/image-10af42.jpg
     alt: Tournaments
 accent: "#ff5900"
-order: 2
+order: 1
 featured: true
 draft: false
 ---
