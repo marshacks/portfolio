@@ -54,7 +54,8 @@ export const ui = {
       zoomOut: 'Уменьшить',
       zoomReset: 'Исходный размер',
       counter: '{n} из {total}',
-      hint: 'Колесо мыши или двойной клик — увеличить, перетаскивайте увеличенное фото',
+      hint: 'Ctrl + колесо или двойной клик — масштаб',
+      panHint: 'Фото больше экрана — перетащите или прокрутите',
     },
 
     about: {
@@ -137,7 +138,8 @@ export const ui = {
       zoomOut: 'Zoom out',
       zoomReset: 'Reset zoom',
       counter: '{n} of {total}',
-      hint: 'Scroll or double-click to zoom, drag to move the zoomed photo',
+      hint: 'Ctrl + scroll or double-click to zoom',
+      panHint: 'Larger than the screen — drag or scroll',
     },
 
     about: {

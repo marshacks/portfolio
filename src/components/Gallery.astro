@@ -1,6 +1,8 @@
 ---
-// Галерея кейса + полноэкранный просмотр: увеличение (колесо, двойной клик, кнопки, щипок)
-// и перетаскивание увеличенного фото. Листание — стрелками, кнопками или свайпом.
+// Галерея кейса + полноэкранный просмотр.
+// 100% — фото по ширине экрана (но не крупнее оригинала); если фото немного выше экрана, оно вписывается целиком,
+// а высокое (например, длинный скриншот) выходит за край — его можно двигать мышью/пальцем или колесом.
+// Масштаб: Ctrl + колесо, двойной клик, кнопки, щипок. Листание — стрелками, кнопками или свайпом.
 import type { ImageMetadata } from 'astro';
 import { Image, getImage } from 'astro:assets';
 import { getLang } from '../i18n/config';
@@ -50,6 +52,10 @@ const photos = await Promise.all(
         <div class="lb__top">
           <span class="lb__counter" aria-live="polite" />
           <div class="lb__tools">
+            <span class="lb__pan" title={t.panHint}>
+              <svg class="lb__pan-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5" /><path d="M14 10V4a2 2 0 0 0-4 0v6" /><path d="M10 10.5V6a2 2 0 0 0-4 0v8" /><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></svg>
+              <span class="lb__pan-text">{t.panHint}</span>
+            </span>
             <button class="lb__btn" type="button" data-act="out" aria-label={t.zoomOut} title={t.zoomOut}>−</button>
             <button class="lb__btn lb__btn--zoom" type="button" data-act="reset" aria-label={t.zoomReset} title={t.zoomReset}>100%</button>
             <button class="lb__btn" type="button" data-act="in" aria-label={t.zoomIn} title={t.zoomIn}>+</button>
@@ -86,35 +92,92 @@ const photos = await Promise.all(
     let ty = 0;
     let opener: HTMLElement | null = null;
 
-    // ---------- Положение и масштаб ----------
+    // ---------- Размер, положение и масштаб ----------
+    // Поля вокруг фото на 100% — под верхней панелью (кнопки) и нижней (подпись).
+    const pads = () => {
+      const narrow = stage.clientWidth <= 640;
+      return { x: narrow ? 0 : Math.min(88, Math.max(8, stage.clientWidth * 0.06)), top: 64, bottom: 72 };
+    };
+
+    /** Размер фото на 100%: по ширине экрана, но не крупнее оригинала. Чуть выше экрана — вписываем целиком. */
+    function layout() {
+      const nw = img.naturalWidth;
+      const nh = img.naturalHeight;
+      if (!nw || !nh) return;
+      const p = pads();
+      const aw = Math.max(1, stage.clientWidth - p.x * 2);
+      const ah = Math.max(1, stage.clientHeight - p.top - p.bottom);
+      let w = Math.min(nw, aw);
+      let h = (w * nh) / nw;
+      if (h > ah && h <= ah * 1.25) {
+        h = ah;
+        w = (h * nw) / nh;
+      }
+      img.style.width = `${w}px`;
+      img.style.height = `${h}px`;
+    }
+
+    /** Границы перемещения: фото не уводится дальше своих краёв (с учётом полей под панелями). */
+    function bounds() {
+      const p = pads();
+      const maxX = Math.max(0, (img.offsetWidth * scale - (stage.clientWidth - p.x * 2)) / 2);
+      const maxY = Math.max(0, (img.offsetHeight * scale - (stage.clientHeight - p.top - p.bottom)) / 2);
+      return { maxX, maxY, cy: (p.top - p.bottom) / 2 };
+    }
+
+    const canPan = () => {
+      const b = bounds();
+      return b.maxX > 0.5 || b.maxY > 0.5;
+    };
+
     function clamp() {
-      // Фото нельзя утащить за край: пустое место появляется только если фото меньше экрана
-      const maxX = Math.max(0, (img.offsetWidth * scale - stage.clientWidth) / 2);
-      const maxY = Math.max(0, (img.offsetHeight * scale - stage.clientHeight) / 2);
+      const { maxX, maxY, cy } = bounds();
       tx = Math.min(maxX, Math.max(-maxX, tx));
-      ty = Math.min(maxY, Math.max(-maxY, ty));
+      ty = Math.min(cy + maxY, Math.max(cy - maxY, ty));
     }
 
     function apply(animate = false) {
       clamp();
       img.classList.toggle('is-animating', animate);
-      img.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      img.style.transform = `translate(-50%, -50%) translate(${tx}px, ${ty}px) scale(${scale})`;
       dialog.classList.toggle('is-zoomed', scale > 1.01);
+      dialog.classList.toggle('is-pannable', canPan());
       zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    /** Исходное положение: по центру, а высокое фото — с верхнего края. */
+    function home(animate = false) {
+      scale = 1;
+      tx = 0;
+      const { maxY, cy } = bounds();
+      ty = cy + maxY;
+      apply(animate);
     }
 
     /** Масштаб с сохранением точки под курсором/пальцем на месте. */
     function zoomTo(next: number, clientX?: number, clientY?: number, animate = false) {
       next = Math.min(MAX_SCALE, Math.max(1, next));
+      if (next === 1) return home(animate);
       const rect = stage.getBoundingClientRect();
       const px = (clientX ?? rect.left + rect.width / 2) - (rect.left + rect.width / 2);
       const py = (clientY ?? rect.top + rect.height / 2) - (rect.top + rect.height / 2);
       tx = px - (px - tx) * (next / scale);
       ty = py - (py - ty) * (next / scale);
       scale = next;
-      if (scale === 1) tx = ty = 0;
       apply(animate);
     }
+
+    function panBy(dx: number, dy: number, animate = false) {
+      tx -= dx;
+      ty -= dy;
+      apply(animate);
+    }
+
+    img.addEventListener('load', () => {
+      if (!dialog.open) return;
+      layout();
+      home();
+    });
 
     // ---------- Открытие и листание ----------
     function show(i: number) {
@@ -122,9 +185,13 @@ const photos = await Promise.all(
       const th = thumbs[index];
       scale = 1;
       tx = ty = 0;
+      img.style.width = img.style.height = '';
       img.src = th.dataset.full!;
       img.alt = th.dataset.alt ?? '';
-      apply();
+      if (img.complete && img.naturalWidth) {
+        layout();
+        home();
+      } else apply();
       counter.textContent = counterTpl.replace('{n}', String(index + 1)).replace('{total}', String(thumbs.length));
       caption.textContent = th.dataset.caption ?? '';
       dialog.classList.toggle('is-single', thumbs.length < 2);
@@ -134,12 +201,14 @@ const photos = await Promise.all(
 
     function open(i: number) {
       opener = thumbs[i];
+      dialog.showModal(); // сначала открываем: размер фото считается от размера окна
       show(i);
-      dialog.showModal();
     }
 
     thumbs.forEach((th, i) => th.addEventListener('click', () => open(i)));
     dialog.addEventListener('close', () => {
+      // событие приходит с задержкой — если просмотр уже открыли снова, фото не трогаем
+      if (dialog.open) return;
       img.removeAttribute('src');
       opener?.focus();
     });
@@ -155,8 +224,17 @@ const photos = await Promise.all(
     });
 
     dialog.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft' && scale === 1) show(index - 1);
-      else if (e.key === 'ArrowRight' && scale === 1) show(index + 1);
+      const step = 120;
+      const page = stage.clientHeight * 0.85;
+      const panX = bounds().maxX > 0.5;
+      if (e.key === 'ArrowLeft') panX ? panBy(-step, 0, true) : show(index - 1);
+      else if (e.key === 'ArrowRight') panX ? panBy(step, 0, true) : show(index + 1);
+      else if (e.key === 'ArrowUp') panBy(0, -step, true);
+      else if (e.key === 'ArrowDown') panBy(0, step, true);
+      else if (e.key === 'PageUp') panBy(0, -page, true);
+      else if (e.key === 'PageDown') panBy(0, page, true);
+      else if (e.key === 'Home') panBy(0, -1e6, true);
+      else if (e.key === 'End') panBy(0, 1e6, true);
       else if (e.key === '+' || e.key === '=') zoomTo(scale * 1.5, undefined, undefined, true);
       else if (e.key === '-') zoomTo(scale / 1.5, undefined, undefined, true);
       else if (e.key === '0') zoomTo(1, undefined, undefined, true);
@@ -164,14 +242,26 @@ const photos = await Promise.all(
       e.preventDefault();
     });
 
-    window.addEventListener('resize', () => dialog.open && apply());
+    window.addEventListener('resize', () => {
+      if (!dialog.open) return;
+      layout();
+      apply();
+    });
 
     // ---------- Колесо и двойной клик ----------
+    // Колесо двигает фото, если оно больше экрана; Ctrl/⌘ + колесо (и щипок на тачпаде) — масштаб.
     stage.addEventListener(
       'wheel',
       (e) => {
         e.preventDefault();
-        zoomTo(scale * Math.exp(-e.deltaY * 0.0025), e.clientX, e.clientY);
+        if (e.ctrlKey || e.metaKey || !canPan()) {
+          zoomTo(scale * Math.exp(-e.deltaY * 0.0025), e.clientX, e.clientY);
+          return;
+        }
+        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? stage.clientHeight : 1;
+        const dx = (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * unit;
+        const dy = (e.shiftKey && !e.deltaX ? 0 : e.deltaY) * unit;
+        panBy(dx, dy);
       },
       { passive: false },
     );
@@ -223,7 +313,7 @@ const photos = await Promise.all(
       const dx = e.clientX - start.x;
       const dy = e.clientY - start.y;
       if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
-      if (scale > 1) {
+      if (canPan()) {
         tx = start.tx + dx;
         ty = start.ty + dy;
         apply();
@@ -241,7 +331,10 @@ const photos = await Promise.all(
       }
       dialog.classList.remove('is-dragging');
       const dx = e.clientX - start.x;
-      if (scale === 1 && Math.abs(dx) > 60 && e.pointerType !== 'mouse') show(index + (dx < 0 ? 1 : -1));
+      const dy = e.clientY - start.y;
+      // свайп влево/вправо листает, если фото не двигается по горизонтали
+      const swipe = scale === 1 && bounds().maxX <= 0.5 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5;
+      if (swipe && e.pointerType !== 'mouse') show(index + (dx < 0 ? 1 : -1));
       else if (!moved && scale === 1 && downOnBackground) dialog.close(); // клик мимо фото — закрыть
     };
     stage.addEventListener('pointerup', end);
@@ -312,30 +405,61 @@ const photos = await Promise.all(
     overflow: hidden;
   }
   .lb__stage {
+    /* размер фото и поля под панелями считает скрипт (layout, pads) */
     position: absolute;
     inset: 0;
-    display: grid;
-    place-items: center;
-    padding: 64px clamp(8px, 6vw, 88px) 72px;
+    overflow: hidden;
     touch-action: none;
     cursor: default;
     user-select: none;
   }
   .lb__img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
+    /* центр фото — в центре сцены; дальше его двигает transform */
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    max-width: none;
+    max-height: none;
+    transform: translate(-50%, -50%);
     transform-origin: center center;
     will-change: transform;
   }
   .lb__img.is-animating {
     transition: transform 0.25s var(--ease);
   }
-  .lb.is-zoomed .lb__img {
+  /* фото больше экрана — нативные курсоры «рука» и «сжатая рука» */
+  .lb.is-pannable .lb__img {
     cursor: grab;
   }
-  .lb.is-zoomed.is-dragging .lb__img {
+  .lb.is-pannable.is-dragging .lb__img {
     cursor: grabbing;
+  }
+  .lb__pan {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: 999px;
+    background: rgb(22 22 26 / 0.78);
+    backdrop-filter: blur(8px);
+    font-size: 13px;
+    color: rgb(255 255 255 / 0.85);
+    white-space: nowrap;
+  }
+  .lb.is-pannable .lb__pan {
+    display: inline-flex;
+    animation: pan-hint 0.4s var(--ease) both;
+  }
+  .lb__pan-icon {
+    flex: none;
+  }
+  @keyframes pan-hint {
+    from {
+      opacity: 0;
+      transform: translateX(8px);
+    }
   }
   .lb__top {
     position: absolute;
@@ -363,6 +487,7 @@ const photos = await Promise.all(
   }
   .lb__tools {
     display: flex;
+    align-items: center;
     gap: var(--space-2);
   }
   .lb__btn {
@@ -438,11 +563,12 @@ const photos = await Promise.all(
       bottom: 56px;
       transform: none;
     }
-    .lb__hint {
+    .lb__hint,
+    .lb__pan-text {
       display: none;
     }
-    .lb__stage {
-      padding-inline: 0;
+    .lb__pan {
+      padding: 0 12px;
     }
   }
 </style>
