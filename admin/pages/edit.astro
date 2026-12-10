@@ -1,0 +1,863 @@
+---
+import AdminLayout from '../components/AdminLayout.astro';
+
+const textFields = [
+  { key: 'title', label: 'Название', hint: 'Заголовок кейса и карточки в списке работ' },
+  { key: 'summary', label: 'Краткое описание', hint: 'Одно-два предложения под заголовком и в карточке', multiline: true },
+  { key: 'client', label: 'Клиент / продукт' },
+  { key: 'role', label: 'Роль' },
+  { key: 'duration', label: 'Срок', hint: 'Необязательно, например «5 месяцев»' },
+  { key: 'tags', label: 'Теги', hint: 'Через запятую' },
+];
+---
+
+<AdminLayout title="Редактор работы">
+  <a class="back muted" href="/admin/">← Все работы</a>
+  <h1 id="page-title">Загружаю…</h1>
+
+  <form id="form" class="form" novalidate hidden>
+    <section class="panel">
+      <h2>Основное</h2>
+      <div class="grid grid--main">
+        <label class="field field--wide">
+          <span class="field__label">Адрес страницы (slug)</span>
+          <span class="slug"><span class="muted">/work/</span><input name="slug" required autocomplete="off" spellcheck="false" placeholder="crm-redesign" /><span class="muted">/</span></span>
+          <span class="field__hint" id="slug-hint">Латиница, цифры и дефисы. Подставляется из названия, после создания не меняется.</span>
+        </label>
+        <label class="field">
+          <span class="field__label">Год</span>
+          <input name="year" inputmode="numeric" placeholder="2025 или 2020–2026" required autocomplete="off" />
+          <span class="field__hint">Один год или диапазон</span>
+        </label>
+        <label class="field">
+          <span class="field__label">Порядок</span>
+          <input name="order" type="number" step="1" />
+          <span class="field__hint">Меньше — выше в списке</span>
+        </label>
+        <label class="field">
+          <span class="field__label">Акцентный цвет</span>
+          <span class="color"><input name="accentPicker" type="color" aria-label="Выбрать цвет" /><input name="accent" pattern="#[0-9a-fA-F]{6}" spellcheck="false" /></span>
+        </label>
+        <div class="checks">
+          <label class="check"><input name="featured" type="checkbox" /> Показывать на главной</label>
+          <label class="check"><input name="draft" type="checkbox" /> Черновик (скрыть с сайта)</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Обложка</h2>
+      <div class="cover">
+        <div class="drop drop--cover" id="cover-drop" tabindex="0" role="button" aria-label="Загрузить обложку: нажмите или перетащите файл">
+          <img id="cover-img" alt="" hidden />
+          <span class="drop__text" id="cover-text">Перетащите картинку сюда или нажмите, чтобы выбрать<br /><small class="muted">JPG, PNG, WebP, AVIF. Лучше от 2400 px по ширине, пропорции 16:10</small></span>
+          <input type="file" id="cover-file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" hidden />
+        </div>
+        <div class="pair">
+          <label class="field"><span class="field__label">Описание обложки · RU</span><input name="ru.coverAlt" placeholder="Что изображено — для незрячих и поисковиков" /></label>
+          <label class="field"><span class="field__label">Описание обложки · EN</span><input name="en.coverAlt" placeholder="What the image shows" /></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel__head">
+        <h2>Тексты</h2>
+        <span class="field__hint">Английские поля можно оставить пустыми — при сохранении они переведутся с русского автоматически (Google Translate). Переведённые поля подсвечиваются — проверьте и поправьте формулировки.</span>
+      </div>
+      <div class="langs" aria-hidden="true"><span>Русский</span><span>English</span></div>
+      {
+        textFields.map((f) => (
+          <div class="row">
+            <div class="row__head">
+              <span class="field__label">{f.label}</span>
+              {f.hint && <span class="field__hint">{f.hint}</span>}
+            </div>
+            <div class="pair">
+              {(['ru', 'en'] as const).map((l) => (
+                <label class="field">
+                  <span class="lang-tag">{`${f.label} · ${l.toUpperCase()}`}</span>
+                  {f.multiline ? <textarea name={`${l}.${f.key}`} rows="3" lang={l} /> : <input name={`${l}.${f.key}`} lang={l} />}
+                </label>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+      <div class="row">
+        <div class="row__head">
+          <span class="field__label">Текст кейса</span>
+          <span class="field__hint">Markdown: <code>## Заголовок</code>, <code>### Подзаголовок</code>, <code>- пункт списка</code>, <code>&gt; цитата</code>, <code>**жирный**</code>. Количество заголовков в RU и EN должно совпадать.</span>
+        </div>
+        <div class="pair">
+          {
+            (['ru', 'en'] as const).map((l) => (
+              <label class="field">
+                <span class="lang-tag">{`Текст кейса · ${l.toUpperCase()}`}</span>
+                <textarea name={`${l}.body`} rows="22" class="body" lang={l} spellcheck="true" placeholder={l === 'en' ? 'Leave empty to translate from Russian automatically' : undefined} />
+                <span class="field__hint" data-count={l} />
+              </label>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel__head">
+        <h2>Галерея <span class="muted" id="gallery-count"></span></h2>
+        <span class="field__hint">На сайте фото открываются на весь экран, их можно увеличивать и перетаскивать. Подписи необязательны; пустая английская подпись переведётся с русской.</span>
+      </div>
+      <ol class="gallery" id="gallery"></ol>
+      <div class="drop" id="gallery-drop" tabindex="0" role="button" aria-label="Добавить фото в галерею: нажмите или перетащите файлы">
+        <span class="drop__text">+ Добавить фото — перетащите сюда несколько файлов или нажмите</span>
+        <input type="file" id="gallery-file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple hidden />
+      </div>
+    </section>
+
+    <div class="errors" id="errors" role="alert" hidden></div>
+
+    <div class="actions">
+      <button class="btn" type="submit" id="save">Сохранить</button>
+      <button class="btn btn--ghost" type="button" id="translate">Перевести пустые EN</button>
+      <a class="btn btn--ghost" href="/admin/">К списку</a>
+      <a class="btn btn--ghost" id="view" href="#" target="_blank" rel="noopener" hidden>На сайте ↗</a>
+      <span class="actions__status muted" id="status"></span>
+    </div>
+  </form>
+</AdminLayout>
+
+<script>
+  import { api, el, errorText, fileUrl, flash, showFlash, toast, uploadImage, type CaseData, type Lang } from '../client/api';
+
+  const LANGS: Lang[] = ['ru', 'en'];
+  const TEXT_KEYS = ['title', 'summary', 'client', 'role', 'duration', 'coverAlt', 'body'] as const;
+
+  const form = document.getElementById('form') as HTMLFormElement;
+  const titleEl = document.getElementById('page-title')!;
+  const errorsEl = document.getElementById('errors')!;
+  const statusEl = document.getElementById('status')!;
+  const saveBtn = document.getElementById('save') as HTMLButtonElement;
+  const viewLink = document.getElementById('view') as HTMLAnchorElement;
+  const galleryEl = document.getElementById('gallery')!;
+  const coverImg = document.getElementById('cover-img') as HTMLImageElement;
+  const coverText = document.getElementById('cover-text')!;
+  const input = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement;
+
+  const params = new URLSearchParams(location.search);
+  let isNew = !params.get('slug');
+  let slugTouched = false;
+  let dirty = false;
+  let busy = 0;
+
+  const empty = (): CaseData['ru'] => ({ title: '', summary: '', client: '', role: '', duration: '', tags: [], coverAlt: '', galleryAlts: [], body: '' });
+  let data: CaseData = {
+    slug: '',
+    shared: { year: new Date().getFullYear(), order: 100, accent: '#5b5bf0', featured: false, draft: true, cover: '', gallery: [] },
+    ru: { ...empty(), body: '## Задача\n\n\n\n## Процесс\n\n\n\n## Решение\n\n\n\n## Результат\n\n' },
+    en: empty(),
+  };
+
+  // Поля, заполненные машинным переводом: подсвечиваются, пока их не поправят руками.
+  // Хранятся в sessionStorage, чтобы подсветка пережила перезагрузку страницы после сохранения.
+  const autoKey = () => `admin-auto:${input('slug').value.trim()}`;
+  let autoFields = new Set<string>();
+  const saveAuto = () => {
+    try {
+      sessionStorage.setItem(autoKey(), JSON.stringify([...autoFields]));
+    } catch {}
+  };
+  const loadAuto = () => {
+    try {
+      autoFields = new Set(JSON.parse(sessionStorage.getItem(autoKey()) ?? '[]'));
+    } catch {
+      autoFields = new Set();
+    }
+  };
+  function paintAuto() {
+    form.querySelectorAll('.is-auto').forEach((n) => n.classList.remove('is-auto'));
+    for (const name of autoFields) {
+      const node = name.startsWith('alt:')
+        ? galleryEl.querySelector(`input[data-lang="en"][data-index="${name.slice(4)}"]`)
+        : form.elements.namedItem(name);
+      if (node instanceof HTMLElement) node.classList.add('is-auto');
+    }
+  }
+
+  // ---------- Загрузка ----------
+  async function init() {
+    if (!isNew) {
+      try {
+        data = await api<CaseData>(`case?slug=${encodeURIComponent(params.get('slug')!)}`);
+      } catch (e) {
+        titleEl.textContent = 'Работа не найдена';
+        toast(errorText(e), true);
+        return;
+      }
+    }
+    fill();
+    form.hidden = false;
+  }
+
+  function fill() {
+    titleEl.textContent = isNew ? 'Новая работа' : `Редактирование: ${data.ru.title || data.slug}`;
+    input('slug').value = data.slug;
+    (input('slug') as HTMLInputElement).readOnly = !isNew;
+    document.getElementById('slug-hint')!.textContent = isNew
+      ? 'Латиница, цифры и дефисы. Подставляется из названия, после создания не меняется.'
+      : 'Адрес уже создан и не меняется (иначе сломаются ссылки на работу).';
+    input('year').value = String(data.shared.year);
+    input('order').value = String(data.shared.order);
+    input('accent').value = data.shared.accent;
+    input('accentPicker').value = data.shared.accent;
+    (input('featured') as HTMLInputElement).checked = data.shared.featured;
+    (input('draft') as HTMLInputElement).checked = data.shared.draft;
+    for (const l of LANGS) {
+      for (const k of TEXT_KEYS) input(`${l}.${k}`).value = data[l][k];
+      input(`${l}.tags`).value = data[l].tags.join(', ');
+    }
+    viewLink.hidden = isNew || data.shared.draft;
+    viewLink.href = `/work/${data.slug}/`;
+    if (data.missing?.length) toast(`Нет версии: ${data.missing.join(', ').toUpperCase()} — заполните и сохраните`, true);
+    renderCover();
+    renderGallery();
+    countHeadings();
+    loadAuto();
+    paintAuto();
+  }
+
+  // ---------- Сбор данных из формы ----------
+  function collect(): CaseData {
+    const d = structuredClone(data);
+    d.slug = input('slug').value.trim();
+    d.shared.year = input('year').value.trim();
+    d.shared.order = Number(input('order').value);
+    d.shared.accent = input('accent').value.trim();
+    d.shared.featured = (input('featured') as HTMLInputElement).checked;
+    d.shared.draft = (input('draft') as HTMLInputElement).checked;
+    for (const l of LANGS) {
+      for (const k of TEXT_KEYS) d[l][k] = input(`${l}.${k}`).value;
+      d[l].tags = input(`${l}.tags`).value.split(',').map((t) => t.trim()).filter(Boolean);
+    }
+    return d;
+  }
+
+  // ---------- Slug из названия ----------
+  const TRANSLIT: Record<string, string> = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya' };
+  const toSlug = (s: string) =>
+    s
+      .toLowerCase()
+      .split('')
+      .map((ch) => TRANSLIT[ch] ?? ch)
+      .join('')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60)
+      .replace(/-+$/, '');
+
+  function autoSlug() {
+    // после загрузки картинок адрес не трогаем: они уже лежат в папке с этим адресом
+    if (!isNew || slugTouched || data.shared.cover || data.shared.gallery.length) return;
+    input('slug').value = toSlug(input('en.title').value || input('ru.title').value);
+  }
+
+  // ---------- Обложка ----------
+  function renderCover() {
+    coverImg.hidden = !data.shared.cover;
+    if (data.shared.cover) coverImg.src = fileUrl(data.shared.cover);
+    coverText.hidden = Boolean(data.shared.cover);
+  }
+
+  function requireSlug() {
+    const slug = input('slug').value.trim();
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      toast('Сначала заполните название или адрес (slug) — картинки сохраняются в папку работы.', true);
+      input('slug').focus();
+      return null;
+    }
+    return slug;
+  }
+
+  async function withBusy<T>(label: string, fn: () => Promise<T>) {
+    busy++;
+    saveBtn.disabled = true;
+    statusEl.textContent = label;
+    try {
+      return await fn();
+    } finally {
+      busy--;
+      if (!busy) {
+        saveBtn.disabled = false;
+        statusEl.textContent = '';
+      }
+    }
+  }
+
+  async function setCover(file: File) {
+    const slug = requireSlug();
+    if (!slug) return;
+    try {
+      const ref = await withBusy('Загружаю обложку…', () => uploadImage(slug, file));
+      data.shared.cover = ref;
+      markDirty();
+      renderCover();
+    } catch (e) {
+      toast(errorText(e), true);
+    }
+  }
+
+  // ---------- Галерея ----------
+  function syncAlts() {
+    for (const l of LANGS) {
+      galleryEl.querySelectorAll<HTMLInputElement>(`input[data-lang="${l}"]`).forEach((inp) => (data[l].galleryAlts[Number(inp.dataset.index)] = inp.value));
+    }
+  }
+
+  /** Порядок фото поменялся — подсветку автоперевода подписей сбрасываем, чтобы она не указала не на то фото. */
+  const forgetAutoAlts = () => {
+    for (const name of [...autoFields]) if (name.startsWith('alt:')) autoFields.delete(name);
+    saveAuto();
+  };
+
+  function moveGallery(from: number, to: number) {
+    syncAlts();
+    forgetAutoAlts();
+    const swap = <T,>(arr: T[]) => ([arr[from], arr[to]] = [arr[to], arr[from]]);
+    swap(data.shared.gallery);
+    for (const l of LANGS) swap(data[l].galleryAlts);
+    markDirty();
+    renderGallery();
+  }
+
+  function removeGallery(i: number) {
+    syncAlts();
+    forgetAutoAlts();
+    data.shared.gallery.splice(i, 1);
+    for (const l of LANGS) data[l].galleryAlts.splice(i, 1);
+    markDirty();
+    renderGallery();
+  }
+
+  function renderGallery() {
+    const n = data.shared.gallery.length;
+    document.getElementById('gallery-count')!.textContent = n ? `· ${n}` : '';
+    galleryEl.replaceChildren(
+      ...data.shared.gallery.map((ref, i) =>
+        el(
+          'li',
+          { class: 'shot' },
+          el('div', { class: 'shot__img' }, el('img', { src: fileUrl(ref), alt: '', loading: 'lazy' }), el('span', { class: 'shot__num' }, String(i + 1))),
+          el('div', { class: 'shot__tools' },
+            el('button', { class: 'icon-btn', type: 'button', title: 'Левее', 'aria-label': `Фото ${i + 1}: переместить левее`, disabled: i === 0, onclick: () => moveGallery(i, i - 1) }, '←'),
+            el('button', { class: 'icon-btn', type: 'button', title: 'Правее', 'aria-label': `Фото ${i + 1}: переместить правее`, disabled: i === n - 1, onclick: () => moveGallery(i, i + 1) }, '→'),
+            el('button', { class: 'icon-btn icon-btn--danger', type: 'button', title: 'Убрать из галереи', 'aria-label': `Убрать фото ${i + 1}`, onclick: () => removeGallery(i) }, '✕'),
+          ),
+          ...LANGS.map((l) =>
+            el('input', { class: 'shot__alt', placeholder: l === 'ru' ? 'Подпись · RU' : 'Caption · EN', 'aria-label': `Подпись к фото ${i + 1} · ${l.toUpperCase()}`, lang: l, value: data[l].galleryAlts[i] ?? '', dataset: { lang: l, index: String(i) }, oninput: markDirty }),
+          ),
+        ),
+      ),
+    );
+    paintAuto();
+  }
+
+  async function addGallery(files: File[]) {
+    const slug = requireSlug();
+    if (!slug || !files.length) return;
+    syncAlts();
+    let done = 0;
+    for (const file of files) {
+      try {
+        const ref = await withBusy(`Загружаю фото ${++done} из ${files.length}…`, () => uploadImage(slug, file));
+        data.shared.gallery.push(ref);
+        for (const l of LANGS) data[l].galleryAlts.push('');
+        markDirty();
+        renderGallery();
+      } catch (e) {
+        toast(errorText(e), true);
+      }
+    }
+  }
+
+  // ---------- Зоны загрузки ----------
+  function setupDrop(zoneId: string, fileId: string, onFiles: (files: File[]) => void) {
+    const zone = document.getElementById(zoneId)!;
+    const fileInput = document.getElementById(fileId) as HTMLInputElement;
+    zone.addEventListener('click', () => fileInput.click());
+    zone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+    fileInput.addEventListener('change', () => {
+      onFiles([...(fileInput.files ?? [])]);
+      fileInput.value = '';
+    });
+    zone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      zone.classList.add('is-over');
+    });
+    zone.addEventListener('dragleave', () => zone.classList.remove('is-over'));
+    zone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      zone.classList.remove('is-over');
+      onFiles([...(e.dataTransfer?.files ?? [])].filter((f) => f.type.startsWith('image/')));
+    });
+  }
+  setupDrop('cover-drop', 'cover-file', (files) => files[0] && setCover(files[0]));
+  setupDrop('gallery-drop', 'gallery-file', addGallery);
+
+  // ---------- Счётчик заголовков ----------
+  function countHeadings() {
+    const counts = LANGS.map((l) => (input(`${l}.body`).value.match(/^#{2,3} /gm) ?? []).length);
+    LANGS.forEach((l, i) => {
+      const hint = form.querySelector<HTMLElement>(`[data-count="${l}"]`)!;
+      hint.textContent = `Заголовков ## / ###: ${counts[i]}`;
+      hint.classList.toggle('is-bad', counts[0] !== counts[1]);
+    });
+  }
+
+  // ---------- Изменения и сохранение ----------
+  function markDirty() {
+    dirty = true;
+  }
+
+  form.addEventListener('input', (e) => {
+    const t = e.target as HTMLInputElement;
+    markDirty();
+    if (t.name === 'slug') slugTouched = true;
+    if (t.name === 'ru.title' || t.name === 'en.title') autoSlug();
+    if (t.name === 'accentPicker') input('accent').value = t.value;
+    if (t.name === 'accent' && /^#[0-9a-f]{6}$/i.test(t.value)) input('accentPicker').value = t.value;
+    if (t.name.endsWith('.body')) countHeadings();
+    // поле поправили руками — подсветка автоперевода больше не нужна
+    const autoName = t.dataset.lang === 'en' && t.dataset.index !== undefined ? `alt:${t.dataset.index}` : t.name;
+    if (autoFields.delete(autoName)) {
+      t.classList.remove('is-auto');
+      saveAuto();
+    }
+  });
+
+  // ---------- Автоперевод пустых английских полей ----------
+  const isBlankBody = (s: string) => !s.replace(/^#{1,6}\s.*$/gm, '').trim();
+  const hasText = (s: string) => /[А-Яа-яЁё]/.test(s);
+
+  /** Переводит с русского все пустые английские поля. Возвращает число заполненных полей. */
+  async function autoTranslate(): Promise<number> {
+    syncAlts();
+    const jobs: { name: string; text: string; apply: (v: string) => void }[] = [];
+    for (const k of TEXT_KEYS) {
+      const ru = input(`ru.${k}`).value;
+      const en = input(`en.${k}`);
+      const blank = k === 'body' ? isBlankBody(en.value) : !en.value.trim();
+      if (blank && hasText(ru)) jobs.push({ name: `en.${k}`, text: ru.trim(), apply: (v) => (en.value = v) });
+    }
+    const ruTags = input('ru.tags').value.split(',').map((t) => t.trim()).filter(Boolean);
+    const enTags = input('en.tags');
+    if (!enTags.value.trim() && ruTags.length)
+      jobs.push({ name: 'en.tags', text: ruTags.join('\n'), apply: (v) => (enTags.value = v.split('\n').map((t) => t.trim()).join(', ')) });
+    data.ru.galleryAlts.forEach((ru, i) => {
+      if (hasText(ru) && !data.en.galleryAlts[i]?.trim())
+        jobs.push({ name: `alt:${i}`, text: ru.trim(), apply: (v) => (data.en.galleryAlts[i] = v) });
+    });
+    if (!jobs.length) return 0;
+
+    const res = await api<{ texts: string[] }>('translate', { method: 'POST', body: { texts: jobs.map((j) => j.text) } });
+    jobs.forEach((job, i) => {
+      job.apply(res.texts[i] ?? '');
+      autoFields.add(job.name);
+    });
+    saveAuto();
+    markDirty();
+    renderGallery();
+    countHeadings();
+    return jobs.length;
+  }
+
+  const translateBtn = document.getElementById('translate') as HTMLButtonElement;
+  translateBtn.addEventListener('click', async () => {
+    if (busy) return;
+    translateBtn.disabled = true;
+    try {
+      const n = await withBusy('Перевожу на английский…', autoTranslate);
+      toast(n ? `Переведено полей: ${n}. Они подсвечены — проверьте формулировки.` : 'Пустых английских полей нет — переводить нечего.');
+    } catch (e) {
+      toast(`Не удалось перевести: ${errorText(e)}`, true);
+    } finally {
+      translateBtn.disabled = false;
+    }
+  });
+
+  window.addEventListener('beforeunload', (e) => {
+    if (dirty) e.preventDefault();
+  });
+
+  function showErrors(list: string[], heading = 'Не сохранено — исправьте:') {
+    errorsEl.hidden = !list.length;
+    errorsEl.replaceChildren(...(list.length ? [el('strong', {}, heading), el('ul', {}, ...list.map((m) => el('li', {}, m)))] : []));
+    if (list.length) errorsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    let translated = 0;
+    try {
+      translated = await withBusy('Перевожу пустые английские поля…', autoTranslate);
+    } catch (err) {
+      showErrors([`Не удалось перевести на английский автоматически: ${errorText(err)}`, 'Заполните английские поля вручную или попробуйте сохранить ещё раз.']);
+      return;
+    }
+    syncAlts();
+    const payload = collect();
+    try {
+      const res = await withBusy('Сохраняю…', () => api<{ slug: string }>('case', { method: 'POST', body: { case: payload, isNew } }));
+      showErrors([]);
+      data = payload;
+      dirty = false;
+      if (isNew) {
+        isNew = false;
+        history.replaceState(null, '', `/admin/edit/?slug=${res.slug}`);
+      }
+      fill();
+      flash(
+        translated
+          ? `Сохранено. Английский переведён автоматически (полей: ${translated}) — они подсвечены, проверьте формулировки.`
+          : 'Сохранено. Видно на локальном сайте, на nidtefes.ru — после коммита.',
+      );
+    } catch (err) {
+      showErrors(errorText(err).split('\n'));
+    }
+  });
+
+  showFlash();
+  init();
+</script>
+
+<style>
+  .back {
+    display: inline-block;
+    margin-bottom: var(--space-3);
+    font-size: var(--fs-sm);
+    text-decoration: none;
+  }
+  .back:hover {
+    color: var(--c-text);
+  }
+  .form {
+    display: grid;
+    gap: var(--space-5);
+    margin-top: var(--space-6);
+  }
+  .panel {
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-6);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-m);
+    background: var(--c-surface);
+  }
+  .panel__head {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .grid--main {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1.3fr;
+    gap: var(--space-5);
+    align-items: start;
+  }
+  .field--wide {
+    grid-column: 1 / -1;
+  }
+  .field {
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .field__label {
+    font-weight: 600;
+    font-size: var(--fs-sm);
+  }
+  .field__hint {
+    font-size: 13px;
+    color: var(--c-muted);
+  }
+  .form :global(.is-auto) {
+    border-color: color-mix(in srgb, var(--c-accent) 70%, transparent) !important;
+    background: color-mix(in srgb, var(--c-accent) 9%, var(--c-bg)) !important;
+  }
+  .field__hint.is-bad {
+    color: var(--a-danger);
+    font-weight: 600;
+  }
+  .form input:not([type='checkbox']):not([type='color']),
+  .form textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-s);
+    background: var(--c-bg);
+    color: var(--c-text);
+    font: inherit;
+    font-size: var(--fs-base);
+  }
+  .form input:focus-visible,
+  .form textarea:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 1px;
+    border-color: transparent;
+  }
+  .form input[readonly] {
+    color: var(--c-muted);
+  }
+  .form textarea {
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .form textarea.body {
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    font-size: 14px;
+  }
+  .slug {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .slug input {
+    max-width: 420px;
+  }
+  .color {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .color input[type='color'] {
+    width: 46px;
+    height: 44px;
+    padding: 2px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-s);
+    background: var(--c-bg);
+    cursor: pointer;
+  }
+  .checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+    grid-column: 1 / -1;
+  }
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    cursor: pointer;
+  }
+  .check input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--c-accent);
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+  .langs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+    position: sticky;
+    top: 60px;
+    z-index: 5;
+    margin: 0 calc(var(--space-6) * -1);
+    padding: var(--space-2) var(--space-6);
+    background: var(--c-surface);
+    border-bottom: 1px solid var(--c-line);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--c-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .row {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .row__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+  .row__head code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--c-bg);
+    font-size: 12px;
+  }
+  .cover {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+  }
+  .cover .pair {
+    grid-template-columns: 1fr;
+  }
+  .drop {
+    display: grid;
+    place-items: center;
+    min-height: 96px;
+    padding: var(--space-4);
+    border: 2px dashed var(--c-line);
+    border-radius: var(--radius-m);
+    background: var(--c-bg);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+  .drop:hover,
+  .drop:focus-visible,
+  .drop.is-over {
+    border-color: var(--c-accent);
+    background: color-mix(in srgb, var(--c-accent) 8%, var(--c-bg));
+    outline: none;
+  }
+  .drop--cover {
+    aspect-ratio: 16 / 10;
+    padding: 0;
+    overflow: hidden;
+  }
+  .drop--cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .drop__text {
+    padding: var(--space-4);
+    font-size: var(--fs-sm);
+  }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gallery:empty {
+    display: none;
+  }
+  .gallery :global(.shot) {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-m);
+    background: var(--c-bg);
+  }
+  .gallery :global(.shot__img) {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-s);
+    background: var(--c-surface);
+  }
+  .gallery :global(.shot__img img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .gallery :global(.shot__num) {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    min-width: 24px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.6);
+    color: #fff;
+    font-size: 12px;
+    text-align: center;
+  }
+  .gallery :global(.shot__tools) {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .gallery :global(.shot__tools .icon-btn--danger) {
+    margin-left: auto;
+  }
+  .gallery :global(.shot__alt) {
+    padding: 8px 10px !important;
+    font-size: var(--fs-sm) !important;
+  }
+  .errors {
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--a-danger);
+    border-radius: var(--radius-m);
+    background: color-mix(in srgb, var(--a-danger) 10%, var(--c-surface));
+  }
+  .errors :global(ul) {
+    margin: var(--space-2) 0 0;
+    padding-left: 1.2em;
+  }
+  .actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-inline: calc(var(--space-4) * -1);
+    padding: var(--space-4);
+    border-top: 1px solid var(--c-line);
+    background: color-mix(in srgb, var(--c-bg) 92%, transparent);
+    backdrop-filter: blur(12px);
+  }
+  .actions__status {
+    font-size: var(--fs-sm);
+  }
+  .lang-tag,
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  @media (max-width: 900px) {
+    .grid--main {
+      grid-template-columns: 1fr 1fr;
+    }
+    .cover {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .panel {
+      padding: var(--space-4);
+    }
+    .pair,
+    .langs {
+      grid-template-columns: 1fr;
+    }
+    .langs {
+      display: none;
+    }
+    .lang-tag {
+      position: static;
+      width: auto;
+      height: auto;
+      clip: auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--c-muted);
+    }
+    .grid--main {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

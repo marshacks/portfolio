@@ -1,0 +1,448 @@
+---
+// Галерея кейса + полноэкранный просмотр: увеличение (колесо, двойной клик, кнопки, щипок)
+// и перетаскивание увеличенного фото. Листание — стрелками, кнопками или свайпом.
+import type { ImageMetadata } from 'astro';
+import { Image, getImage } from 'astro:assets';
+import { getLang } from '../i18n/config';
+import { ui, fill } from '../i18n/ui';
+
+interface Props {
+  items: { src: ImageMetadata; alt: string }[];
+  title: string;
+}
+
+const { items, title } = Astro.props;
+const t = ui[getLang(Astro.url)].case;
+
+const photos = await Promise.all(
+  items.map(async (item, i) => {
+    const full = await getImage({ src: item.src, width: Math.min(item.src.width, 2400), format: 'webp' });
+    const n = String(i + 1);
+    return {
+      ...item,
+      full: full.src,
+      caption: item.alt,
+      alt: item.alt || `${title} — ${fill(t.photo, { n })}`,
+      label: fill(t.open, { n }),
+    };
+  }),
+);
+---
+
+{
+  photos.length > 0 && (
+    <section class="gallery" aria-labelledby="gallery-title" data-gallery>
+      <h2 id="gallery-title" class="gallery__title">{t.gallery}</h2>
+      <ul class="gallery__grid">
+        {photos.map((p, i) => (
+          <li>
+            <button class="gallery__item" type="button" data-index={i} data-full={p.full} data-alt={p.alt} data-caption={p.caption} aria-label={p.label}>
+              <Image src={p.src} alt={p.alt} widths={[480, 800, 1200]} sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 400px" />
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <dialog class="lb" aria-label={t.viewer} data-counter={t.counter}>
+        <div class="lb__stage">
+          <img class="lb__img" alt="" draggable="false" />
+        </div>
+        <div class="lb__top">
+          <span class="lb__counter" aria-live="polite" />
+          <div class="lb__tools">
+            <button class="lb__btn" type="button" data-act="out" aria-label={t.zoomOut} title={t.zoomOut}>−</button>
+            <button class="lb__btn lb__btn--zoom" type="button" data-act="reset" aria-label={t.zoomReset} title={t.zoomReset}>100%</button>
+            <button class="lb__btn" type="button" data-act="in" aria-label={t.zoomIn} title={t.zoomIn}>+</button>
+            <button class="lb__btn" type="button" data-act="close" aria-label={t.close} title={t.close}>✕</button>
+          </div>
+        </div>
+        <button class="lb__btn lb__nav lb__nav--prev" type="button" data-act="prev" aria-label={t.prev}>←</button>
+        <button class="lb__btn lb__nav lb__nav--next" type="button" data-act="next" aria-label={t.nextPhoto}>→</button>
+        <div class="lb__bottom">
+          <p class="lb__caption" />
+          <p class="lb__hint">{t.hint}</p>
+        </div>
+      </dialog>
+    </section>
+  )
+}
+
+<script>
+  const MAX_SCALE = 5;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-gallery]')) {
+    const thumbs = [...root.querySelectorAll<HTMLButtonElement>('.gallery__item')];
+    const dialog = root.querySelector<HTMLDialogElement>('.lb')!;
+    const stage = dialog.querySelector<HTMLElement>('.lb__stage')!;
+    const img = dialog.querySelector<HTMLImageElement>('.lb__img')!;
+    const counter = dialog.querySelector<HTMLElement>('.lb__counter')!;
+    const caption = dialog.querySelector<HTMLElement>('.lb__caption')!;
+    const zoomLabel = dialog.querySelector<HTMLElement>('.lb__btn--zoom')!;
+    const counterTpl = dialog.dataset.counter ?? '{n} / {total}';
+
+    let index = 0;
+    let scale = 1;
+    let tx = 0;
+    let ty = 0;
+    let opener: HTMLElement | null = null;
+
+    // ---------- Положение и масштаб ----------
+    function clamp() {
+      // Фото нельзя утащить за край: пустое место появляется только если фото меньше экрана
+      const maxX = Math.max(0, (img.offsetWidth * scale - stage.clientWidth) / 2);
+      const maxY = Math.max(0, (img.offsetHeight * scale - stage.clientHeight) / 2);
+      tx = Math.min(maxX, Math.max(-maxX, tx));
+      ty = Math.min(maxY, Math.max(-maxY, ty));
+    }
+
+    function apply(animate = false) {
+      clamp();
+      img.classList.toggle('is-animating', animate);
+      img.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      dialog.classList.toggle('is-zoomed', scale > 1.01);
+      zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    /** Масштаб с сохранением точки под курсором/пальцем на месте. */
+    function zoomTo(next: number, clientX?: number, clientY?: number, animate = false) {
+      next = Math.min(MAX_SCALE, Math.max(1, next));
+      const rect = stage.getBoundingClientRect();
+      const px = (clientX ?? rect.left + rect.width / 2) - (rect.left + rect.width / 2);
+      const py = (clientY ?? rect.top + rect.height / 2) - (rect.top + rect.height / 2);
+      tx = px - (px - tx) * (next / scale);
+      ty = py - (py - ty) * (next / scale);
+      scale = next;
+      if (scale === 1) tx = ty = 0;
+      apply(animate);
+    }
+
+    // ---------- Открытие и листание ----------
+    function show(i: number) {
+      index = (i + thumbs.length) % thumbs.length;
+      const th = thumbs[index];
+      scale = 1;
+      tx = ty = 0;
+      img.src = th.dataset.full!;
+      img.alt = th.dataset.alt ?? '';
+      apply();
+      counter.textContent = counterTpl.replace('{n}', String(index + 1)).replace('{total}', String(thumbs.length));
+      caption.textContent = th.dataset.caption ?? '';
+      dialog.classList.toggle('is-single', thumbs.length < 2);
+      // заранее подгружаем соседние фото
+      for (const d of [-1, 1]) new Image().src = thumbs[(index + d + thumbs.length) % thumbs.length].dataset.full!;
+    }
+
+    function open(i: number) {
+      opener = thumbs[i];
+      show(i);
+      dialog.showModal();
+    }
+
+    thumbs.forEach((th, i) => th.addEventListener('click', () => open(i)));
+    dialog.addEventListener('close', () => {
+      img.removeAttribute('src');
+      opener?.focus();
+    });
+
+    dialog.addEventListener('click', (e) => {
+      const act = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;
+      if (act === 'close') dialog.close();
+      else if (act === 'prev') show(index - 1);
+      else if (act === 'next') show(index + 1);
+      else if (act === 'in') zoomTo(scale * 1.5, undefined, undefined, true);
+      else if (act === 'out') zoomTo(scale / 1.5, undefined, undefined, true);
+      else if (act === 'reset') zoomTo(1, undefined, undefined, true);
+    });
+
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' && scale === 1) show(index - 1);
+      else if (e.key === 'ArrowRight' && scale === 1) show(index + 1);
+      else if (e.key === '+' || e.key === '=') zoomTo(scale * 1.5, undefined, undefined, true);
+      else if (e.key === '-') zoomTo(scale / 1.5, undefined, undefined, true);
+      else if (e.key === '0') zoomTo(1, undefined, undefined, true);
+      else return;
+      e.preventDefault();
+    });
+
+    window.addEventListener('resize', () => dialog.open && apply());
+
+    // ---------- Колесо и двойной клик ----------
+    stage.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        zoomTo(scale * Math.exp(-e.deltaY * 0.0025), e.clientX, e.clientY);
+      },
+      { passive: false },
+    );
+
+    stage.addEventListener('dblclick', (e) => {
+      if (scale > 1.01) zoomTo(1, undefined, undefined, true);
+      else zoomTo(2.5, e.clientX, e.clientY, true);
+    });
+
+    // ---------- Перетаскивание, щипок, свайп ----------
+    const pointers = new Map<number, { x: number; y: number }>();
+    let start = { x: 0, y: 0, tx: 0, ty: 0 };
+    let pinch: { dist: number; scale: number } | null = null;
+    let moved = false;
+    let downOnBackground = false;
+
+    const distance = () => {
+      const [a, b] = [...pointers.values()];
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    };
+    const middle = () => {
+      const [a, b] = [...pointers.values()];
+      return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    };
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      downOnBackground = e.target === stage;
+      stage.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      moved = false;
+      if (pointers.size === 2) {
+        pinch = { dist: distance(), scale };
+      } else {
+        start = { x: e.clientX, y: e.clientY, tx, ty };
+        dialog.classList.add('is-dragging');
+      }
+    });
+
+    stage.addEventListener('pointermove', (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && pointers.size === 2) {
+        const m = middle();
+        zoomTo(pinch.scale * (distance() / pinch.dist), m.x, m.y);
+        moved = true;
+        return;
+      }
+      const dx = e.clientX - start.x;
+      const dy = e.clientY - start.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+      if (scale > 1) {
+        tx = start.tx + dx;
+        ty = start.ty + dy;
+        apply();
+      }
+    });
+
+    const end = (e: PointerEvent) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) pinch = null;
+      if (pointers.size === 1) {
+        const [p] = [...pointers.values()];
+        start = { x: p.x, y: p.y, tx, ty };
+        return;
+      }
+      dialog.classList.remove('is-dragging');
+      const dx = e.clientX - start.x;
+      if (scale === 1 && Math.abs(dx) > 60 && e.pointerType !== 'mouse') show(index + (dx < 0 ? 1 : -1));
+      else if (!moved && scale === 1 && downOnBackground) dialog.close(); // клик мимо фото — закрыть
+    };
+    stage.addEventListener('pointerup', end);
+    stage.addEventListener('pointercancel', end);
+  }
+</script>
+
+<style>
+  .gallery {
+    display: grid;
+    gap: var(--space-6);
+    padding-bottom: var(--space-8);
+  }
+  .gallery__title {
+    font-size: var(--fs-xl);
+  }
+  .gallery__grid {
+    columns: 3 280px;
+    column-gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gallery__grid li {
+    break-inside: avoid;
+    margin-bottom: var(--space-4);
+  }
+  .gallery__item {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-m);
+    overflow: hidden;
+    background: var(--c-surface);
+    cursor: zoom-in;
+  }
+  .gallery__item :global(img) {
+    width: 100%;
+    height: auto;
+    transition: transform 0.5s var(--ease);
+  }
+  .gallery__item:hover :global(img) {
+    transform: scale(1.03);
+  }
+  .gallery__item:focus-visible {
+    outline: 3px solid var(--accent, var(--c-accent));
+    outline-offset: 3px;
+  }
+
+  /* ---------- Просмотрщик ---------- */
+  .lb {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgb(8 8 10 / 0.97);
+    color: #fff;
+    overflow: hidden;
+  }
+  .lb::backdrop {
+    background: transparent;
+  }
+  :global(html:has(.lb[open])) {
+    overflow: hidden;
+  }
+  .lb__stage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 64px clamp(8px, 6vw, 88px) 72px;
+    touch-action: none;
+    cursor: default;
+    user-select: none;
+  }
+  .lb__img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transform-origin: center center;
+    will-change: transform;
+  }
+  .lb__img.is-animating {
+    transition: transform 0.25s var(--ease);
+  }
+  .lb.is-zoomed .lb__img {
+    cursor: grab;
+  }
+  .lb.is-zoomed.is-dragging .lb__img {
+    cursor: grabbing;
+  }
+  .lb__top {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 12px clamp(12px, 3vw, 24px);
+    pointer-events: none;
+  }
+  .lb__top > * {
+    pointer-events: auto;
+  }
+  .lb__counter,
+  .lb__caption,
+  .lb__hint {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgb(22 22 26 / 0.72);
+    backdrop-filter: blur(8px);
+  }
+  .lb__counter {
+    font-size: var(--fs-sm);
+  }
+  .lb__tools {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .lb__btn {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 10px;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: 999px;
+    background: rgb(22 22 26 / 0.78);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    font: 500 18px / 1 var(--font-text);
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .lb__btn:hover {
+    background: rgb(48 48 56 / 0.9);
+  }
+  .lb__btn:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  .lb__btn--zoom {
+    min-width: 64px;
+    font-size: 13px;
+  }
+  .lb__nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px;
+    height: 48px;
+  }
+  .lb__nav--prev {
+    left: clamp(8px, 2vw, 24px);
+  }
+  .lb__nav--next {
+    right: clamp(8px, 2vw, 24px);
+  }
+  .lb.is-single .lb__nav,
+  .lb.is-single .lb__counter {
+    display: none;
+  }
+  .lb.is-zoomed .lb__nav {
+    opacity: 0.35;
+  }
+  .lb__bottom {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 10px 16px 14px;
+    text-align: center;
+    pointer-events: none;
+  }
+  .lb__caption {
+    max-width: 70ch;
+    font-size: var(--fs-sm);
+  }
+  .lb__caption:empty {
+    display: none;
+  }
+  .lb__hint {
+    font-size: 12px;
+    color: rgb(255 255 255 / 0.6);
+  }
+  @media (max-width: 640px) {
+    .lb__nav {
+      top: auto;
+      bottom: 56px;
+      transform: none;
+    }
+    .lb__hint {
+      display: none;
+    }
+    .lb__stage {
+      padding-inline: 0;
+    }
+  }
+</style>

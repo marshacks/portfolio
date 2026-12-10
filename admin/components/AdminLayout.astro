@@ -1,0 +1,171 @@
+---
+// Макет локальной админки. Тексты здесь только на русском: админка не публикуется и нужна только владельцу сайта.
+import '../../src/styles/global.css';
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} — админка</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body class="admin">
+    <header class="admin-bar">
+      <div class="container admin-bar__inner">
+        <a class="admin-bar__logo" href="/admin/">Админка · Работы</a>
+        <span class="admin-bar__note">Только на локальном сервере. Изменения пишутся в файлы проекта — публикация по команде «коммит».</span>
+        <a class="admin-bar__link" href="/" target="_blank" rel="noopener">Открыть сайт ↗</a>
+      </div>
+    </header>
+    <main class="container admin-main">
+      <slot />
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>
+
+<style is:global>
+  .admin {
+    --a-danger: #d64545;
+    min-height: 100vh;
+  }
+  .admin-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid var(--c-line);
+    background: color-mix(in srgb, var(--c-bg) 88%, transparent);
+    backdrop-filter: blur(12px);
+  }
+  .admin-bar__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    min-height: 60px;
+  }
+  .admin-bar__logo {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .admin-bar__note {
+    flex: 1;
+    font-size: var(--fs-sm);
+    color: var(--c-muted);
+  }
+  .admin-bar__link {
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+  }
+  .admin-main {
+    padding-block: var(--space-7) var(--space-9);
+  }
+  .admin h1 {
+    font-size: var(--fs-xl);
+  }
+  .admin h2 {
+    font-size: var(--fs-lg);
+  }
+  .admin .btn {
+    padding: 10px 18px;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+  }
+  .admin .btn:disabled {
+    opacity: 0.5;
+    cursor: progress;
+    transform: none;
+  }
+  .admin .btn--danger {
+    background: transparent;
+    border-color: var(--a-danger);
+    color: var(--a-danger);
+  }
+  .admin .btn--danger:hover {
+    background: var(--a-danger);
+    color: #fff;
+  }
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--c-line);
+    border-radius: 50%;
+    background: var(--c-surface);
+    color: var(--c-text);
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .icon-btn:hover:not(:disabled) {
+    border-color: var(--c-text);
+  }
+  .icon-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .icon-btn--danger:hover:not(:disabled) {
+    border-color: var(--a-danger);
+    color: var(--a-danger);
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: color-mix(in srgb, var(--c-accent) 18%, transparent);
+    color: var(--c-accent);
+  }
+  .badge--muted {
+    background: color-mix(in srgb, var(--c-muted) 18%, transparent);
+    color: var(--c-muted);
+  }
+  .badge--warn {
+    background: color-mix(in srgb, var(--a-danger) 18%, transparent);
+    color: var(--a-danger);
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 50;
+    transform: translateX(-50%);
+    max-width: min(560px, calc(100vw - 32px));
+    padding: 12px 20px;
+    border-radius: var(--radius-s);
+    background: var(--c-text);
+    color: var(--c-bg);
+    font-size: var(--fs-sm);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+  }
+  .toast.is-error {
+    background: var(--a-danger);
+    color: #fff;
+  }
+  @media (max-width: 760px) {
+    .admin-bar__note {
+      display: none;
+    }
+    .admin-bar__inner {
+      justify-content: space-between;
+    }
+  }
+</style>

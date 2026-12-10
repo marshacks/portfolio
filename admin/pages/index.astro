@@ -1,0 +1,207 @@
+---
+import AdminLayout from '../components/AdminLayout.astro';
+---
+
+<AdminLayout title="Работы">
+  <div class="head">
+    <div>
+      <h1>Работы</h1>
+      <p class="muted head__note">Порядок здесь = порядок на сайте. Черновики на сайте не показываются.</p>
+    </div>
+    <a class="btn" href="/admin/edit/">+ Новая работа</a>
+  </div>
+  <ol class="cases" id="cases" aria-live="polite">
+    <li class="muted">Загружаю…</li>
+  </ol>
+</AdminLayout>
+
+<script>
+  import { api, el, errorText, fileUrl, flash, showFlash, toast, type CaseListItem } from '../client/api';
+
+  const listEl = document.getElementById('cases')!;
+  let items: CaseListItem[] = [];
+
+  async function load() {
+    try {
+      items = await api<CaseListItem[]>('cases');
+      render();
+    } catch (e) {
+      listEl.replaceChildren(el('li', { class: 'muted' }, `Не удалось загрузить: ${errorText(e)}`));
+    }
+  }
+
+  async function move(index: number, dir: -1 | 1) {
+    const next = [...items];
+    [next[index], next[index + dir]] = [next[index + dir], next[index]];
+    items = next;
+    render();
+    try {
+      await api('reorder', { method: 'POST', body: { order: items.map((i) => i.slug) } });
+      items.forEach((it, i) => (it.order = i + 1));
+      flash('Порядок сохранён');
+    } catch (e) {
+      toast(errorText(e), true);
+      load();
+    }
+  }
+
+  async function remove(item: CaseListItem) {
+    const name = item.title.ru || item.slug;
+    if (!confirm(`Удалить работу «${name}»?\n\nУдалятся русская и английская версии и все её картинки из папки src/assets/cases/${item.slug}/.\nПока изменения не закоммичены, их можно вернуть через git.`)) return;
+    try {
+      await api(`case?slug=${encodeURIComponent(item.slug)}`, { method: 'DELETE' });
+      flash(`Работа «${name}» удалена`);
+      load();
+    } catch (e) {
+      toast(errorText(e), true);
+    }
+  }
+
+  function render() {
+    if (!items.length) {
+      listEl.replaceChildren(el('li', { class: 'empty' }, 'Работ пока нет. ', el('a', { href: '/admin/edit/' }, 'Создать первую')));
+      return;
+    }
+    listEl.replaceChildren(
+      ...items.map((item, i) =>
+        el(
+          'li',
+          { class: 'case' },
+          el('div', { class: 'case__order' },
+            el('button', { class: 'icon-btn', type: 'button', title: 'Выше', 'aria-label': 'Переместить выше', disabled: i === 0, onclick: () => move(i, -1) }, '↑'),
+            el('button', { class: 'icon-btn', type: 'button', title: 'Ниже', 'aria-label': 'Переместить ниже', disabled: i === items.length - 1, onclick: () => move(i, 1) }, '↓'),
+          ),
+          el('a', { class: 'case__thumb', href: `/admin/edit/?slug=${item.slug}` }, item.cover ? el('img', { src: fileUrl(item.cover), alt: '', loading: 'lazy' }) : el('span', { class: 'muted' }, 'нет обложки')),
+          el('div', { class: 'case__info' },
+            el('a', { class: 'case__title', href: `/admin/edit/?slug=${item.slug}` }, item.title.ru || '(без названия)'),
+            el('span', { class: 'case__en muted' }, item.title.en || '— нет английской версии —'),
+            el('span', { class: 'case__meta' },
+              el('span', { class: 'muted' }, `${item.year} · /work/${item.slug}/ · фото в галерее: ${item.galleryCount}`),
+              item.featured && el('span', { class: 'badge' }, 'на главной'),
+              item.draft && el('span', { class: 'badge badge--muted' }, 'черновик'),
+              item.missing.length > 0 && el('span', { class: 'badge badge--warn' }, `нет версии: ${item.missing.join(', ').toUpperCase()}`),
+            ),
+          ),
+          el('div', { class: 'case__actions' },
+            el('a', { class: 'btn btn--ghost', href: `/admin/edit/?slug=${item.slug}` }, 'Редактировать'),
+            !item.draft && el('a', { class: 'btn btn--ghost', href: `/work/${item.slug}/`, target: '_blank', rel: 'noopener' }, 'На сайте ↗'),
+            el('button', { class: 'btn btn--danger', type: 'button', onclick: () => remove(item) }, 'Удалить'),
+          ),
+        ),
+      ),
+    );
+  }
+
+  showFlash();
+  load();
+</script>
+
+<style>
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--space-5);
+    margin-bottom: var(--space-6);
+  }
+  .head__note {
+    margin-top: var(--space-2);
+    font-size: var(--fs-sm);
+  }
+  .cases {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cases :global(.case) {
+    display: grid;
+    grid-template-columns: auto 160px 1fr auto;
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-4);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-m);
+    background: var(--c-surface);
+  }
+  .cases :global(.case__order) {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .cases :global(.case__thumb) {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--radius-s);
+    background: var(--c-bg);
+    font-size: var(--fs-sm);
+    text-decoration: none;
+  }
+  .cases :global(.case__thumb img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cases :global(.case__info) {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+  .cases :global(.case__title) {
+    font-weight: 600;
+    font-size: var(--fs-lg);
+    text-decoration: none;
+  }
+  .cases :global(.case__title:hover) {
+    color: var(--c-accent);
+  }
+  .cases :global(.case__en) {
+    font-size: var(--fs-sm);
+  }
+  .cases :global(.case__meta) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
+    font-size: var(--fs-sm);
+  }
+  .cases :global(.case__actions) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+  .cases :global(.empty) {
+    padding: var(--space-7);
+    border: 1px dashed var(--c-line);
+    border-radius: var(--radius-m);
+    text-align: center;
+  }
+  @media (max-width: 900px) {
+    .cases :global(.case) {
+      grid-template-columns: auto 120px 1fr;
+    }
+    .cases :global(.case__actions) {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+  }
+  @media (max-width: 560px) {
+    .head {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .cases :global(.case) {
+      grid-template-columns: auto 1fr;
+    }
+    .cases :global(.case__thumb) {
+      grid-column: 2;
+    }
+    .cases :global(.case__info) {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -11,11 +11,13 @@ const cases = defineCollection({
       summary: z.string(),
       client: z.string(),
       role: z.string(),
-      year: z.number(),
+      year: z.union([z.number().int(), z.string().regex(/^\d{4}(–\d{4})?$/, 'год: 2025 или диапазон 2020–2026')]),
       duration: z.string().optional(),
       tags: z.array(z.string()).default([]),
       cover: image(),
       coverAlt: z.string(),
+      // Галерея: файлы одинаковые в ru и en, подписи (alt) — на своём языке; пустая подпись допустима
+      gallery: z.array(z.object({ src: image(), alt: z.string().default('') })).default([]),
       accent: z.string().default('#5b5bf0'),
       order: z.number().default(100), // меньше — выше в списке
       featured: z.boolean().default(false), // показывать на главной
