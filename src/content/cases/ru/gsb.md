@@ -12,21 +12,21 @@ gallery:
   - src: ../../../assets/cases/gsb/gsb1-8b5521.jpg
     alt: Главная
   - src: ../../../assets/cases/gsb/image-e7afb6.jpg
-    alt: ""
+    alt: Главная, экраны
   - src: ../../../assets/cases/gsb/image-890a3d.jpg
-    alt: ""
+    alt: Задания, квесты
   - src: ../../../assets/cases/gsb/image-be6c9b.jpg
-    alt: ""
+    alt: События
   - src: ../../../assets/cases/gsb/image-6b09fe.jpg
-    alt: ""
+    alt: Магазин
   - src: ../../../assets/cases/gsb/image-aa5eb6.jpg
-    alt: ""
+    alt: Пикемы
   - src: ../../../assets/cases/gsb/image-3bcd10.jpg
-    alt: ""
+    alt: Прогнозы
   - src: ../../../assets/cases/gsb/image-ac87e1.jpg
-    alt: ""
+    alt: Профили
   - src: ../../../assets/cases/gsb/image-10af42.jpg
-    alt: ""
+    alt: Турниры
 accent: "#ff5900"
 order: 2
 featured: true

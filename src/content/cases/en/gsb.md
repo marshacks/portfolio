@@ -12,21 +12,21 @@ gallery:
   - src: ../../../assets/cases/gsb/gsb1-8b5521.jpg
     alt: Start page
   - src: ../../../assets/cases/gsb/image-e7afb6.jpg
-    alt: ""
+    alt: Home, screens
   - src: ../../../assets/cases/gsb/image-890a3d.jpg
-    alt: ""
+    alt: Assignments, quests
   - src: ../../../assets/cases/gsb/image-be6c9b.jpg
-    alt: ""
+    alt: Events
   - src: ../../../assets/cases/gsb/image-6b09fe.jpg
-    alt: ""
+    alt: Shop
   - src: ../../../assets/cases/gsb/image-aa5eb6.jpg
-    alt: ""
+    alt: Pikems
   - src: ../../../assets/cases/gsb/image-3bcd10.jpg
-    alt: ""
+    alt: Forecasts
   - src: ../../../assets/cases/gsb/image-ac87e1.jpg
-    alt: ""
+    alt: Profiles
   - src: ../../../assets/cases/gsb/image-10af42.jpg
-    alt: ""
+    alt: Tournaments
 accent: "#ff5900"
 order: 2
 featured: true
