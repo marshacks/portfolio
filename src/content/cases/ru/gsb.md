@@ -28,7 +28,7 @@ gallery:
   - src: ../../../assets/cases/gsb/image-10af42.jpg
     alt: Турниры
 accent: "#ff5900"
-order: 2
+order: 1
 featured: true
 draft: false
 ---
