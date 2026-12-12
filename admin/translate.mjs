@@ -67,15 +67,31 @@ function restoreMarkdown(original, translated) {
     .join('\n');
 }
 
+// Адреса ссылок [текст](адрес) переводчику не показываем: заменяем меткой (#1), (#2)… и возвращаем после перевода
+const MD_LINK = /\[([^\]\n]*)\]\(([^)\s]+)\)/g;
+
+function protectLinks(text) {
+  const urls = [];
+  const masked = text.replace(MD_LINK, (_, label, url) => `[${label}](#${urls.push(url)})`);
+  return { masked, urls };
+}
+
+function restoreLinks(text, urls) {
+  if (!urls.length) return text;
+  return text
+    .replace(/\[\s*([^\]\n]*?)\s*\]\s*\(\s*#\s*(\d+)\s*\)/g, (m, label, n) => (urls[n - 1] ? `[${label}](${urls[n - 1]})` : m));
+}
+
 async function translateOne(text) {
   const s = String(text ?? '').replace(/\r\n/g, '\n');
   if (!CYRILLIC.test(s)) return s;
+  const { masked, urls } = protectLinks(s);
   let result = '';
-  for (const part of chunks(s)) {
+  for (const part of chunks(masked)) {
     const tr = (await request(part)).replace(/\s+$/, '');
     result += (result ? '\n\n' : '') + tr;
   }
-  return restoreMarkdown(s, result).trim();
+  return restoreLinks(restoreMarkdown(masked, result), urls).trim();
 }
 
 /** Переводит список текстов по очереди. */

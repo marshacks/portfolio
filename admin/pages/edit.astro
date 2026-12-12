@@ -38,6 +38,11 @@ const textFields = [
           <span class="field__label">Акцентный цвет</span>
           <span class="color"><input name="accentPicker" type="color" aria-label="Выбрать цвет" /><input name="accent" pattern="#[0-9a-fA-F]{6}" spellcheck="false" /></span>
         </label>
+        <label class="field field--wide">
+          <span class="field__label">Ссылка на макеты в Figma</span>
+          <input name="figma" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.figma.com/design/…" />
+          <span class="field__hint">Необязательно. Если заполнено — под описанием кейса появится крупная ссылка «Смотреть макеты в Figma» в акцентном цвете кейса. Проверьте, что в Figma открыт доступ по ссылке.</span>
+        </label>
         <div class="checks">
           <label class="check"><input name="featured" type="checkbox" /> Показывать на главной</label>
           <label class="check"><input name="draft" type="checkbox" /> Черновик (скрыть с сайта)</label>
@@ -87,16 +92,23 @@ const textFields = [
       <div class="row">
         <div class="row__head">
           <span class="field__label">Текст кейса</span>
-          <span class="field__hint">Markdown: <code>## Заголовок</code>, <code>### Подзаголовок</code>, <code>- пункт списка</code>, <code>&gt; цитата</code>, <code>**жирный**</code>. Количество заголовков в RU и EN должно совпадать.</span>
+          <span class="field__hint">Markdown: <code>## Заголовок</code>, <code>### Подзаголовок</code>, <code>- пункт списка</code>, <code>&gt; цитата</code>, <code>**жирный**</code>, ссылка <code>[текст](https://…)</code>. Количество заголовков в RU и EN должно совпадать.</span>
         </div>
         <div class="pair">
           {
             (['ru', 'en'] as const).map((l) => (
-              <label class="field">
+              <div class="field">
                 <span class="lang-tag">{`Текст кейса · ${l.toUpperCase()}`}</span>
-                <textarea name={`${l}.body`} rows="22" class="body" lang={l} spellcheck="true" placeholder={l === 'en' ? 'Leave empty to translate from Russian automatically' : undefined} />
+                <div class="md-tools">
+                  <button class="md-tools__btn" type="button" data-link={l} title="Вставить ссылку (Ctrl+K)">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></svg>
+                    Ссылка
+                  </button>
+                  <span class="md-tools__hint">Выделите слово в тексте или поставьте курсор — затем нажмите «Ссылка» или Ctrl+K</span>
+                </div>
+                <textarea name={`${l}.body`} rows="22" class="body" lang={l} spellcheck="true" aria-label={`Текст кейса · ${l.toUpperCase()}`} placeholder={l === 'en' ? 'Leave empty to translate from Russian automatically' : undefined} />
                 <span class="field__hint" data-count={l} />
-              </label>
+              </div>
             ))
           }
         </div>
@@ -125,6 +137,26 @@ const textFields = [
       <span class="actions__status muted" id="status"></span>
     </div>
   </form>
+
+  <dialog class="link-dialog" id="link-dialog" aria-labelledby="link-dialog-title">
+    <form method="dialog" class="link-dialog__form" id="link-form" novalidate>
+      <h2 id="link-dialog-title">Ссылка в тексте</h2>
+      <label class="field">
+        <span class="field__label">Текст ссылки</span>
+        <input name="linkText" autocomplete="off" placeholder="Например: открыть прототип" />
+      </label>
+      <label class="field">
+        <span class="field__label">Адрес</span>
+        <input name="linkUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…" />
+        <span class="field__hint">На сайте внешняя ссылка откроется в новой вкладке и будет отмечена стрелкой ↗</span>
+      </label>
+      <p class="link-dialog__error" id="link-error" role="alert" hidden></p>
+      <div class="link-dialog__actions">
+        <button class="btn" type="submit" value="insert">Вставить</button>
+        <button class="btn btn--ghost" type="button" id="link-cancel">Отмена</button>
+      </div>
+    </form>
+  </dialog>
 </AdminLayout>
 
 <script>
@@ -153,7 +185,7 @@ const textFields = [
   const empty = (): CaseData['ru'] => ({ title: '', summary: '', client: '', role: '', duration: '', tags: [], coverAlt: '', galleryAlts: [], body: '' });
   let data: CaseData = {
     slug: '',
-    shared: { year: new Date().getFullYear(), order: 100, accent: '#5b5bf0', featured: false, draft: true, cover: '', gallery: [] },
+    shared: { year: new Date().getFullYear(), order: 100, accent: '#5b5bf0', figma: '', featured: false, draft: true, cover: '', gallery: [] },
     ru: { ...empty(), body: '## Задача\n\n\n\n## Процесс\n\n\n\n## Решение\n\n\n\n## Результат\n\n' },
     en: empty(),
   };
@@ -210,6 +242,7 @@ const textFields = [
     input('order').value = String(data.shared.order);
     input('accent').value = data.shared.accent;
     input('accentPicker').value = data.shared.accent;
+    input('figma').value = data.shared.figma ?? '';
     (input('featured') as HTMLInputElement).checked = data.shared.featured;
     (input('draft') as HTMLInputElement).checked = data.shared.draft;
     for (const l of LANGS) {
@@ -233,6 +266,7 @@ const textFields = [
     d.shared.year = input('year').value.trim();
     d.shared.order = Number(input('order').value);
     d.shared.accent = input('accent').value.trim();
+    d.shared.figma = input('figma').value.trim();
     d.shared.featured = (input('featured') as HTMLInputElement).checked;
     d.shared.draft = (input('draft') as HTMLInputElement).checked;
     for (const l of LANGS) {
@@ -407,6 +441,85 @@ const textFields = [
   }
   setupDrop('cover-drop', 'cover-file', (files) => files[0] && setCover(files[0]));
   setupDrop('gallery-drop', 'gallery-file', addGallery);
+
+  // ---------- Ссылка в тексте кейса ----------
+  // Вставляет Markdown-ссылку [текст](адрес) в место курсора. Если курсор стоит внутри
+  // существующей ссылки — открывает её на редактирование.
+  const linkDialog = document.getElementById('link-dialog') as HTMLDialogElement;
+  const linkForm = document.getElementById('link-form') as HTMLFormElement;
+  const linkText = linkForm.elements.namedItem('linkText') as HTMLInputElement;
+  const linkUrl = linkForm.elements.namedItem('linkUrl') as HTMLInputElement;
+  const linkError = document.getElementById('link-error')!;
+  const MD_LINK = /\[([^\]\n]*)\]\(([^)\s]*)\)/g;
+  let linkTarget: { area: HTMLTextAreaElement; start: number; end: number } | null = null;
+
+  function openLinkDialog(area: HTMLTextAreaElement) {
+    let start = area.selectionStart;
+    let end = area.selectionEnd;
+    let text = area.value.slice(start, end);
+    let url = '';
+    for (const m of area.value.matchAll(MD_LINK)) {
+      const s = m.index!;
+      const e = s + m[0].length;
+      if (start >= s && end <= e) {
+        [start, end, text, url] = [s, e, m[1], m[2]];
+        break;
+      }
+    }
+    linkTarget = { area, start, end };
+    linkText.value = text.trim();
+    linkUrl.value = url;
+    linkError.hidden = true;
+    linkDialog.showModal();
+    (linkText.value ? linkUrl : linkText).focus();
+  }
+
+  function normalizeUrl(raw: string) {
+    let s = raw.trim();
+    if (/^www\./i.test(s)) s = `https://${s}`;
+    try {
+      const u = new URL(s);
+      return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null;
+    } catch {
+      return null;
+    }
+  }
+
+  linkForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = linkText.value.trim().replace(/[[\]]/g, '');
+    const url = normalizeUrl(linkUrl.value);
+    const problem = !text ? 'Укажите текст ссылки.' : !url ? 'Адрес должен быть полным: начинаться с https:// (или www.).' : '';
+    if (problem) {
+      linkError.textContent = problem;
+      linkError.hidden = false;
+      (text ? linkUrl : linkText).focus();
+      return;
+    }
+    const { area, start, end } = linkTarget!;
+    const md = `[${text}](${url})`;
+    area.focus();
+    area.setRangeText(md, start, end, 'end');
+    area.dispatchEvent(new Event('input', { bubbles: true }));
+    linkDialog.close();
+  });
+
+  document.getElementById('link-cancel')!.addEventListener('click', () => {
+    linkDialog.close();
+    linkTarget?.area.focus();
+  });
+
+  form.querySelectorAll<HTMLButtonElement>('[data-link]').forEach((btn) =>
+    btn.addEventListener('click', () => openLinkDialog(input(`${btn.dataset.link}.body`) as HTMLTextAreaElement)),
+  );
+  form.querySelectorAll<HTMLTextAreaElement>('textarea.body').forEach((area) =>
+    area.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openLinkDialog(area);
+      }
+    }),
+  );
 
   // ---------- Счётчик заголовков ----------
   function countHeadings() {
@@ -583,6 +696,71 @@ const textFields = [
   .field__hint {
     font-size: 13px;
     color: var(--c-muted);
+  }
+  .md-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .md-tools__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid var(--c-line);
+    border-radius: 999px;
+    background: var(--c-bg);
+    color: var(--c-text);
+    font: 500 var(--fs-sm) / 1 var(--font-text);
+    cursor: pointer;
+  }
+  .md-tools__btn:hover {
+    border-color: var(--c-accent);
+    color: var(--c-accent);
+  }
+  .md-tools__hint {
+    font-size: 12px;
+    color: var(--c-muted);
+  }
+  .link-dialog {
+    width: min(520px, calc(100vw - 32px));
+    padding: 0;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-m);
+    background: var(--c-surface);
+    color: var(--c-text);
+    box-shadow: 0 20px 60px rgb(0 0 0 / 0.35);
+  }
+  .link-dialog::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+  .link-dialog__form {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-6);
+  }
+  .link-dialog input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-s);
+    background: var(--c-bg);
+    color: var(--c-text);
+    font: inherit;
+  }
+  .link-dialog input:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 1px;
+    border-color: transparent;
+  }
+  .link-dialog__error {
+    color: var(--a-danger);
+    font-size: var(--fs-sm);
+  }
+  .link-dialog__actions {
+    display: flex;
+    gap: var(--space-3);
   }
   .form :global(.is-auto) {
     border-color: color-mix(in srgb, var(--c-accent) 70%, transparent) !important;

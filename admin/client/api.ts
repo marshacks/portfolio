@@ -21,6 +21,7 @@ export interface CaseData {
     year: number | string; // 2025 или '2020–2026'
     order: number;
     accent: string;
+    figma: string; // ссылка на макеты в Figma, пусто — не показывать
     featured: boolean;
     draft: boolean;
     cover: string;

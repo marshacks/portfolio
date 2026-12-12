@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Gallery from '../components/Gallery.astro';
+import ExternalLinks from '../components/ExternalLinks.astro';
 import { caseSlug, type CaseEntry } from '../lib/cases';
 import { localizePath, type Lang } from '../i18n/config';
 import { ui } from '../i18n/ui';
@@ -15,7 +16,7 @@ interface Props {
 
 const { lang, entry, next } = Astro.props;
 const t = ui[lang].case;
-const { title, summary, client, role, year, duration, tags, cover, coverAlt, accent, gallery } = entry.data;
+const { title, summary, client, role, year, duration, tags, cover, coverAlt, accent, gallery, figma } = entry.data;
 const { Content } = await render(entry);
 
 const meta = [
@@ -32,6 +33,21 @@ const meta = [
       <a class="back" href={localizePath('/work/', lang)}>{t.back}</a>
       <h1>{title}</h1>
       <p class="lead muted">{summary}</p>
+      {
+        figma && (
+          <a class="figma" href={figma} target="_blank" rel="noopener" aria-label={t.figmaAria}>
+            <svg class="figma__icon" viewBox="0 0 38 57" width="22" height="33" aria-hidden="true">
+              <path fill="#1abcfe" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z" />
+              <path fill="#0acf83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z" />
+              <path fill="#ff7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z" />
+              <path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z" />
+              <path fill="#a259ff" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z" />
+            </svg>
+            <span class="figma__text">{t.figma}</span>
+            <span class="figma__arrow" aria-hidden="true">↗</span>
+          </a>
+        )
+      }
       <dl class="meta">
         {
           meta.map((m) => (
@@ -55,7 +71,7 @@ const meta = [
 
     <div class="container">
       <div class="prose">
-        <Content />
+        <ExternalLinks><Content /></ExternalLinks>
       </div>
     </div>
 
@@ -97,6 +113,49 @@ const meta = [
   .lead {
     max-width: 60ch;
     font-size: var(--fs-lg);
+  }
+  /* Ссылка на макеты: цвет — акцент кейса, в тёмной теме чуть светлее для контраста */
+  .figma {
+    --link: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: fit-content;
+    font-family: var(--font-display);
+    font-size: var(--fs-xl);
+    line-height: 1.15;
+    color: var(--link);
+    text-decoration: none;
+  }
+  :global([data-theme='dark']) .figma {
+    --link: color-mix(in srgb, var(--accent) 72%, white);
+  }
+  .figma__icon {
+    flex: none;
+    width: auto;
+    height: 1.1em;
+  }
+  .figma__text {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+    text-decoration-color: color-mix(in srgb, var(--link) 40%, transparent);
+    transition: text-decoration-color 0.2s;
+  }
+  .figma__arrow {
+    font-size: 0.75em;
+    transition: transform 0.25s var(--ease);
+  }
+  .figma:hover .figma__text {
+    text-decoration-color: currentColor;
+  }
+  .figma:hover .figma__arrow {
+    transform: translate(3px, -3px);
+  }
+  .figma:focus-visible {
+    outline: 3px solid var(--link);
+    outline-offset: 6px;
+    border-radius: 6px;
   }
   .meta {
     display: grid;
@@ -167,6 +226,15 @@ const meta = [
   }
   .prose :global(a) {
     color: var(--accent);
+    text-underline-offset: 0.18em;
+  }
+  :global([data-theme='dark']) .prose :global(a) {
+    color: color-mix(in srgb, var(--accent) 72%, white);
+  }
+  /* внешняя ссылка: стрелка ↗ — откроется в новой вкладке */
+  .prose :global(a[target='_blank'])::after {
+    content: '\00a0↗';
+    font-size: 0.8em;
   }
 
   .next {

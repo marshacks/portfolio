@@ -19,6 +19,8 @@ const cases = defineCollection({
       // Галерея: файлы одинаковые в ru и en, подписи (alt) — на своём языке; пустая подпись допустима
       gallery: z.array(z.object({ src: image(), alt: z.string().default('') })).default([]),
       accent: z.string().default('#5b5bf0'),
+      // Ссылка на макеты в Figma (одна для обеих версий); пусто — ссылка на странице не показывается
+      figma: z.string().url().optional(),
       order: z.number().default(100), // меньше — выше в списке
       featured: z.boolean().default(false), // показывать на главной
       draft: z.boolean().default(false), // скрыть с сайта

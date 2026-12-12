@@ -1,0 +1,22 @@
+---
+// Оборачивает HTML (текст кейса из Markdown) и делает внешние ссылки открывающимися в новой вкладке.
+// Внешняя = http(s)-ссылка не на сам сайт. Работает при сборке, без скриптов в браузере.
+const SITE_HOSTS = new Set(['nidtefes.ru', 'www.nidtefes.ru']);
+
+const isExternal = (href: string) => {
+  try {
+    return !SITE_HOSTS.has(new URL(href).hostname);
+  } catch {
+    return false;
+  }
+};
+
+const html = await Astro.slots.render('default');
+const out = html.replace(/<a\b([^>]*)>/gi, (tag, attrs: string) => {
+  const href = attrs.match(/\shref="(https?:\/\/[^"]+)"/i)?.[1];
+  if (!href || !isExternal(href) || /\starget=/i.test(attrs)) return tag;
+  return `<a${attrs} target="_blank" rel="noopener noreferrer">`;
+});
+---
+
+<Fragment set:html={out} />

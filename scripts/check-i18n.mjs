@@ -61,7 +61,7 @@ for (const f of ruFiles) if (!enFiles.includes(f)) errors.push(`cases: нет а
 for (const f of enFiles) if (!ruFiles.includes(f)) errors.push(`cases: нет русской версии для en/${f}`);
 
 // Поля, которые должны совпадать в обеих версиях
-const SHARED = ['cover', 'accent', 'order', 'year', 'featured', 'draft'];
+const SHARED = ['cover', 'accent', 'figma', 'order', 'year', 'featured', 'draft'];
 const parse = (file) => {
   const text = readFileSync(file, 'utf8');
   const [, fm = '', body = ''] = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/) ?? [];

@@ -16,6 +16,8 @@ export default defineConfig({
       i18n: { defaultLocale: 'ru', locales: { ru: 'ru-RU', en: 'en-US' } },
     }),
   ],
+  // Локальный сервер слушает 127.0.0.1: без этого он слушает только IPv6 (::1) и localhost:4321 может не открываться
+  server: { host: '127.0.0.1' },
   trailingSlash: 'ignore',
   build: {
     format: 'directory',

@@ -112,6 +112,7 @@ export function createStore(root) {
         year: base.year ?? new Date().getFullYear(),
         order: base.order ?? 100,
         accent: base.accent ?? '#5b5bf0',
+        figma: base.figma ?? '',
         featured: Boolean(base.featured),
         draft: Boolean(base.draft),
         cover: base.cover ?? '',
@@ -152,6 +153,14 @@ export function createStore(root) {
     else if (years[2] && +years[2] <= +years[1]) errors.push('Год: в диапазоне второй год должен быть больше первого.');
     if (!Number.isFinite(c.shared.order)) errors.push('Порядок: нужно число.');
     if (!/^#[0-9a-f]{6}$/i.test(c.shared.accent)) errors.push('Акцентный цвет: формат #RRGGBB.');
+    if (c.shared.figma) {
+      let url = null;
+      try {
+        url = new URL(c.shared.figma);
+      } catch {}
+      if (!url || url.protocol !== 'https:') errors.push('Ссылка на Figma: нужна полная ссылка, начинается с https://');
+      else if (!/(^|\.)figma\.com$/.test(url.hostname)) errors.push('Ссылка на Figma: адрес должен быть на figma.com (например, https://www.figma.com/design/…).');
+    }
     if (!c.shared.cover) errors.push('Добавьте обложку.');
     for (const ref of [c.shared.cover, ...c.shared.gallery].filter(Boolean)) {
       const abs = toAbs(ref);
@@ -202,6 +211,7 @@ export function createStore(root) {
         year: normalizeYear(shared.year),
         order: Number(shared.order),
         accent: str(shared.accent),
+        figma: str(shared.figma),
         featured: Boolean(shared.featured),
         draft: Boolean(shared.draft),
         cover: str(shared.cover),
@@ -226,6 +236,7 @@ export function createStore(root) {
       coverAlt: t.coverAlt,
       ...(c.shared.gallery.length ? { gallery: c.shared.gallery.map((src, i) => ({ src, alt: t.galleryAlts[i] })) } : {}),
       accent: c.shared.accent,
+      ...(c.shared.figma ? { figma: c.shared.figma } : {}),
       order: c.shared.order,
       featured: c.shared.featured,
       draft: c.shared.draft,
