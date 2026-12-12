@@ -20,7 +20,7 @@ gallery:
 accent: "#ff0066"
 figma: https://www.figma.com/design/P1JvZZsDvUrzVEaPaGGhlU/Main-page?node-id=1057-51565&t=vDGpWugSktdHDZ8i-1
 result: https://gamesport.com/ru
-order: 1
+order: 2
 featured: true
 draft: false
 ---

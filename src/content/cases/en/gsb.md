@@ -30,7 +30,7 @@ gallery:
 accent: "#ff5900"
 figma: https://www.figma.com/design/LM2hmRBMnJuHAGflFfgjXX/GameSport-BET-clean?node-id=0-1&t=oOcviNRiNi9jfnUl-1
 result: https://t.me/GameSportBetBot
-order: 2
+order: 3
 featured: true
 draft: false
 ---

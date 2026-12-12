@@ -11,8 +11,8 @@ coverAlt: Application of competitions and games
 accent: "#0062ff"
 figma: https://www.figma.com/design/FKsnIAI2HHbOOQpijBpHiw/GameSport-App-2.0?node-id=0-1&t=hO2FRsbVhBHNKeaW-1
 result: https://t.me/GameSportSupportBot
-order: 3
-featured: true
+order: 4
+featured: false
 draft: false
 ---
 

@@ -11,7 +11,7 @@ coverAlt: Follow Pulse
 accent: "#00c9cc"
 figma: https://www.figma.com/design/jQGp9IZYp1r6zaPorO4tj0/FollowPulse?node-id=0-1&t=qxdgMs3E7PaqCI6a-1
 result: https://followpulse.ru/
-order: 4
+order: 5
 featured: false
 draft: false
 ---
