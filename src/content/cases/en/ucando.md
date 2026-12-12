@@ -2,7 +2,7 @@
 title: UCANDO — an educational platform, designed with AI
 summary: An educational platform for students and online schools. A working prototype of the website and two types of dashboards, for students and for schools, designed with AI.
 client: Game Sport
-role: AI-assisted interface designer
+role: AI-assisted design
 year: 2026
 duration: 2 weeks
 tags: [Educational platform, AI-assisted interface design, AI design]
