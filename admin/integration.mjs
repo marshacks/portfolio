@@ -2,11 +2,23 @@
 // Подключается ТОЛЬКО в `npm run dev`: при `npm run build` страниц /admin и API нет,
 // поэтому на опубликованный сайт (GitHub Pages) админка не попадает.
 import { spawnSync } from 'node:child_process';
+import { statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { createStore } from './store.mjs';
-import { translateTexts } from './translate.mjs';
 
 const API = '/__admin/api/';
+
+// store.mjs и translate.mjs подгружаются заново, если файл изменился, —
+// правки серверной части админки работают без перезапуска npm run dev.
+const fresh = new Map();
+async function load(name) {
+  const url = new URL(`./${name}`, import.meta.url);
+  const mtime = statSync(url).mtimeMs;
+  const cached = fresh.get(name);
+  if (cached?.mtime === mtime) return cached.mod;
+  const mod = await import(`${url.href}?v=${mtime}`);
+  fresh.set(name, { mtime, mod });
+  return mod;
+}
 const MAX_BODY = 60 * 1024 * 1024; // 60 МБ на запрос (картинка в base64)
 
 function readJson(req) {
@@ -41,7 +53,6 @@ export default function adminIntegration() {
         injectRoute({ pattern: '/admin/edit', entrypoint: fileURLToPath(new URL('./pages/edit.astro', import.meta.url)) });
       },
       'astro:server:setup': ({ server, logger }) => {
-        const store = createStore(root);
         logger.info('Админка работ: http://localhost:4321/admin/ (только локально)');
 
         server.middlewares.use(async (req, res, next) => {
@@ -55,6 +66,8 @@ export default function adminIntegration() {
             res.end(JSON.stringify(data));
           };
           try {
+            const store = (await load('store.mjs')).createStore(root);
+            const { translateTexts } = await load('translate.mjs');
             if (req.method === 'GET' && route === 'cases') return send(200, store.list());
             if (req.method === 'GET' && route === 'case') {
               const c = store.read(url.searchParams.get('slug') ?? '');

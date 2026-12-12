@@ -41,11 +41,18 @@ async function shrinkImage(buffer, ext) {
 /** Последний год: 2025 → 2025, '2020–2026' → 2026. */
 const yearEnd = (y) => Number(String(y).match(/\d{4}/g)?.pop() ?? 0);
 
-/** '2020 - 2026', '2020—2026' → '2020–2026'; один год → число 2025. */
+/**
+ * Диапазон лет пишется с длинным тире и пробелами: '2019 — 2026'.
+ * Дефис «-» или «..» (тире на клавиатуре нет) заменяются на длинное тире.
+ * Короткое тире «–», если его поставили явно, сохраняется: '2019–2026'. Один год → число 2025.
+ */
 function normalizeYear(value) {
   const s = String(value ?? '').trim();
-  const m = s.match(/^(\d{4})\s*(?:[-–—]|\.\.)\s*(\d{4})$/);
-  if (m) return m[1] === m[2] ? Number(m[1]) : `${m[1]}–${m[2]}`;
+  const m = s.match(/^(\d{4})\s*([-–—]|\.\.)\s*(\d{4})$/);
+  if (m) {
+    if (m[1] === m[3]) return Number(m[1]);
+    return m[2] === '–' ? `${m[1]}–${m[3]}` : `${m[1]} — ${m[3]}`;
+  }
   return /^\d{4}$/.test(s) ? Number(s) : s;
 }
 
@@ -113,6 +120,7 @@ export function createStore(root) {
         order: base.order ?? 100,
         accent: base.accent ?? '#5b5bf0',
         figma: base.figma ?? '',
+        result: base.result ?? '',
         featured: Boolean(base.featured),
         draft: Boolean(base.draft),
         cover: base.cover ?? '',
@@ -147,7 +155,7 @@ export function createStore(root) {
     const errors = [];
     if (!SLUG.test(c.slug ?? '')) errors.push('Адрес (slug): только латиница в нижнем регистре, цифры и дефисы, например «crm-redesign».');
     else if (isNew && (caseFile('ru', c.slug) || caseFile('en', c.slug))) errors.push(`Работа с адресом «${c.slug}» уже есть.`);
-    const years = String(c.shared.year).match(/^(\d{4})(?:–(\d{4}))?$/);
+    const years = String(c.shared.year).match(/^(\d{4})(?:(?:–| — )(\d{4}))?$/);
     if (!years) errors.push('Год: укажите год (2025) или диапазон (2020–2026).');
     else if (years.slice(1).filter(Boolean).some((y) => +y < 1990 || +y > 2100)) errors.push('Год: допустимы годы с 1990 по 2100.');
     else if (years[2] && +years[2] <= +years[1]) errors.push('Год: в диапазоне второй год должен быть больше первого.');
@@ -160,6 +168,13 @@ export function createStore(root) {
       } catch {}
       if (!url || url.protocol !== 'https:') errors.push('Ссылка на Figma: нужна полная ссылка, начинается с https://');
       else if (!/(^|\.)figma\.com$/.test(url.hostname)) errors.push('Ссылка на Figma: адрес должен быть на figma.com (например, https://www.figma.com/design/…).');
+    }
+    if (c.shared.result) {
+      let url = null;
+      try {
+        url = new URL(c.shared.result);
+      } catch {}
+      if (!url || !['https:', 'http:'].includes(url.protocol)) errors.push('Ссылка на результат: нужна полная ссылка, начинается с https://');
     }
     if (!c.shared.cover) errors.push('Добавьте обложку.');
     for (const ref of [c.shared.cover, ...c.shared.gallery].filter(Boolean)) {
@@ -212,6 +227,7 @@ export function createStore(root) {
         order: Number(shared.order),
         accent: str(shared.accent),
         figma: str(shared.figma),
+        result: /^www\./i.test(str(shared.result)) ? `https://${str(shared.result)}` : str(shared.result),
         featured: Boolean(shared.featured),
         draft: Boolean(shared.draft),
         cover: str(shared.cover),
@@ -237,6 +253,7 @@ export function createStore(root) {
       ...(c.shared.gallery.length ? { gallery: c.shared.gallery.map((src, i) => ({ src, alt: t.galleryAlts[i] })) } : {}),
       accent: c.shared.accent,
       ...(c.shared.figma ? { figma: c.shared.figma } : {}),
+      ...(c.shared.result ? { result: c.shared.result } : {}),
       order: c.shared.order,
       featured: c.shared.featured,
       draft: c.shared.draft,

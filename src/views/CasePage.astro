@@ -16,7 +16,7 @@ interface Props {
 
 const { lang, entry, next } = Astro.props;
 const t = ui[lang].case;
-const { title, summary, client, role, year, duration, tags, cover, coverAlt, accent, gallery, figma } = entry.data;
+const { title, summary, client, role, year, duration, tags, cover, coverAlt, accent, gallery, figma, result } = entry.data;
 const { Content } = await render(entry);
 
 const meta = [
@@ -34,18 +34,32 @@ const meta = [
       <h1>{title}</h1>
       <p class="lead muted">{summary}</p>
       {
-        figma && (
-          <a class="figma" href={figma} target="_blank" rel="noopener" aria-label={t.figmaAria}>
-            <svg class="figma__icon" viewBox="0 0 38 57" width="22" height="33" aria-hidden="true">
-              <path fill="#1abcfe" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z" />
-              <path fill="#0acf83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z" />
-              <path fill="#ff7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z" />
-              <path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z" />
-              <path fill="#a259ff" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z" />
-            </svg>
-            <span class="figma__text">{t.figma}</span>
-            <span class="figma__arrow" aria-hidden="true">↗</span>
-          </a>
+        (figma || result) && (
+          <div class="ext-links">
+            {figma && (
+              <a class="ext-link" href={figma} target="_blank" rel="noopener" aria-label={t.figmaAria}>
+                <svg class="ext-link__icon" viewBox="0 0 38 57" width="22" height="33" aria-hidden="true">
+                  <path fill="#1abcfe" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z" />
+                  <path fill="#0acf83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z" />
+                  <path fill="#ff7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z" />
+                  <path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z" />
+                  <path fill="#a259ff" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z" />
+                </svg>
+                <span class="ext-link__text">{t.figma}</span>
+                <span class="ext-link__arrow" aria-hidden="true">↗</span>
+              </a>
+            )}
+            {result && (
+              <a class="ext-link" href={result} target="_blank" rel="noopener" aria-label={t.resultAria}>
+                <svg class="ext-link__icon ext-link__icon--line" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+                <span class="ext-link__text">{t.result}</span>
+                <span class="ext-link__arrow" aria-hidden="true">↗</span>
+              </a>
+            )}
+          </div>
         )
       }
       <dl class="meta">
@@ -114,8 +128,13 @@ const meta = [
     max-width: 60ch;
     font-size: var(--fs-lg);
   }
-  /* Ссылка на макеты: цвет — акцент кейса, в тёмной теме чуть светлее для контраста */
-  .figma {
+  /* Внешние ссылки кейса (Figma, результат): цвет — акцент кейса, в тёмной теме чуть светлее для контраста */
+  .ext-links {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+  }
+  .ext-link {
     --link: var(--accent);
     display: inline-flex;
     align-items: center;
@@ -127,32 +146,33 @@ const meta = [
     color: var(--link);
     text-decoration: none;
   }
-  :global([data-theme='dark']) .figma {
+  :global([data-theme='dark']) .ext-link {
     --link: color-mix(in srgb, var(--accent) 72%, white);
   }
-  .figma__icon {
+  /* иконки в одинаковом квадрате — тексты ссылок начинаются на одной линии */
+  .ext-link__icon {
     flex: none;
-    width: auto;
+    width: 1.1em;
     height: 1.1em;
   }
-  .figma__text {
+  .ext-link__text {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 0.18em;
     text-decoration-color: color-mix(in srgb, var(--link) 40%, transparent);
     transition: text-decoration-color 0.2s;
   }
-  .figma__arrow {
+  .ext-link__arrow {
     font-size: 0.75em;
     transition: transform 0.25s var(--ease);
   }
-  .figma:hover .figma__text {
+  .ext-link:hover .ext-link__text {
     text-decoration-color: currentColor;
   }
-  .figma:hover .figma__arrow {
+  .ext-link:hover .ext-link__arrow {
     transform: translate(3px, -3px);
   }
-  .figma:focus-visible {
+  .ext-link:focus-visible {
     outline: 3px solid var(--link);
     outline-offset: 6px;
     border-radius: 6px;

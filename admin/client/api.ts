@@ -22,6 +22,7 @@ export interface CaseData {
     order: number;
     accent: string;
     figma: string; // ссылка на макеты в Figma, пусто — не показывать
+    result: string; // ссылка на готовый результат, пусто — не показывать
     featured: boolean;
     draft: boolean;
     cover: string;

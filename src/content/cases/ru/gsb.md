@@ -1,9 +1,9 @@
 ---
-title: Game Sport BET
+title: Game Sport BET — приложение-тренажер ставок на киберспорт
 summary: Приложение - тренажер ставок без риска на игровую валюту, но с реальными данными и коэффициентами от букмекерских контор. Все разрешения. + Доп материалы.
 client: Game Sport
 role: UI дизайнер, AI frontend
-year: 2025–2026
+year: 2025 — 2026
 duration: 8 месяцев
 tags: [Ставки, тренажер, интерфейс, приложение]
 cover: ../../../assets/cases/gsb/gsb-obl-911af8.jpg
@@ -29,13 +29,14 @@ gallery:
     alt: Прогнозы
 accent: "#ff5900"
 figma: https://www.figma.com/design/LM2hmRBMnJuHAGflFfgjXX/GameSport-BET-clean?node-id=0-1&t=oOcviNRiNi9jfnUl-1
-order: 1
+result: https://t.me/GameSportBetBot
+order: 2
 featured: true
 draft: false
 ---
 
 ## Задача
-Разработать интерфейс приложения для всех разрешений на основе Telegram MiniApp. Ссылка: https://t.me/GameSportBetBot
+Разработать интерфейс приложения для всех разрешений на основе Telegram MiniApp.
 
 
 ## Процесс

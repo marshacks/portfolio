@@ -31,10 +31,7 @@ const list = featured.length ? featured : cases.slice(0, 4);
         </p>
       )
     }
-    <h1 class="hero__title">
-      <span class="hero__line">{t.heroStart}</span>
-      <span class="hero__line"><span class="hero__accent">{t.heroAccent}</span> {t.heroEnd}</span>
-    </h1>
+    <h1 class="hero__title">{t.heroStart} <span class="hero__accent">{t.heroAccent}</span> {t.heroEnd}</h1>
     <p class="hero__lead muted">{fill(t.lead, site)}</p>
     <div class="hero__actions">
       <a class="btn" href={localizePath('/work/', lang)}>{t.viewWork}</a>
@@ -111,19 +108,13 @@ const list = featured.length ? featured : cases.slice(0, 4);
       box-shadow: 0 0 0 0 transparent;
     }
   }
-  .hero {
-    container-type: inline-size;
-  }
   .hero__title {
-    /* Размер от ширины контентной части (cqi): самая длинная строка («и довожу их до продакшена», ≈17.9em)
-       целиком помещается в одну строку; на узких экранах шрифт упирается в минимум и строки переносятся */
-    font-size: clamp(2rem, 5.45cqi, 4.25rem);
-    animation: rise 1s var(--ease) both;
-  }
-  /* каждая строка заголовка — отдельный блок: переносы внутри неё выравниваются по длине */
-  .hero__line {
-    display: block;
+    /* всегда крупнее заголовков разделов (--fs-2xl) на любой ширине */
+    font-size: clamp(2.5rem, 1.5rem + 3.125vw, 4rem); /* 40 px на телефоне → 56 px при 1024 → 64 px с 1280 */
+    /* сплошной текст: строки переносит только доступная ширина;
+       balance — браузер делает строки примерно равной длины, без одиночного слова в конце */
     text-wrap: balance;
+    animation: rise 1s var(--ease) both;
   }
   .hero__accent {
     color: var(--c-accent);

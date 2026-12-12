@@ -26,8 +26,8 @@ const textFields = [
         </label>
         <label class="field">
           <span class="field__label">Год</span>
-          <input name="year" inputmode="numeric" placeholder="2025 или 2020–2026" required autocomplete="off" />
-          <span class="field__hint">Один год или диапазон</span>
+          <input name="year" placeholder="2025 или 2020 — 2026" required autocomplete="off" />
+          <span class="field__hint">Один год или диапазон. Дефис заменяется на длинное тире: 2020 — 2026</span>
         </label>
         <label class="field">
           <span class="field__label">Порядок</span>
@@ -42,6 +42,11 @@ const textFields = [
           <span class="field__label">Ссылка на макеты в Figma</span>
           <input name="figma" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.figma.com/design/…" />
           <span class="field__hint">Необязательно. Если заполнено — под описанием кейса появится крупная ссылка «Смотреть макеты в Figma» в акцентном цвете кейса. Проверьте, что в Figma открыт доступ по ссылке.</span>
+        </label>
+        <label class="field field--wide">
+          <span class="field__label">Ссылка на результат</span>
+          <input name="result" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://… — сайт, приложение, бот" />
+          <span class="field__hint">Необязательно. Если заполнено — ниже ссылки на Figma появится «Посмотреть результат» с иконкой ссылки, в том же стиле.</span>
         </label>
         <div class="checks">
           <label class="check"><input name="featured" type="checkbox" /> Показывать на главной</label>
@@ -185,7 +190,7 @@ const textFields = [
   const empty = (): CaseData['ru'] => ({ title: '', summary: '', client: '', role: '', duration: '', tags: [], coverAlt: '', galleryAlts: [], body: '' });
   let data: CaseData = {
     slug: '',
-    shared: { year: new Date().getFullYear(), order: 100, accent: '#5b5bf0', figma: '', featured: false, draft: true, cover: '', gallery: [] },
+    shared: { year: new Date().getFullYear(), order: 100, accent: '#5b5bf0', figma: '', result: '', featured: false, draft: true, cover: '', gallery: [] },
     ru: { ...empty(), body: '## Задача\n\n\n\n## Процесс\n\n\n\n## Решение\n\n\n\n## Результат\n\n' },
     en: empty(),
   };
@@ -243,6 +248,7 @@ const textFields = [
     input('accent').value = data.shared.accent;
     input('accentPicker').value = data.shared.accent;
     input('figma').value = data.shared.figma ?? '';
+    input('result').value = data.shared.result ?? '';
     (input('featured') as HTMLInputElement).checked = data.shared.featured;
     (input('draft') as HTMLInputElement).checked = data.shared.draft;
     for (const l of LANGS) {
@@ -267,6 +273,7 @@ const textFields = [
     d.shared.order = Number(input('order').value);
     d.shared.accent = input('accent').value.trim();
     d.shared.figma = input('figma').value.trim();
+    d.shared.result = input('result').value.trim();
     d.shared.featured = (input('featured') as HTMLInputElement).checked;
     d.shared.draft = (input('draft') as HTMLInputElement).checked;
     for (const l of LANGS) {
