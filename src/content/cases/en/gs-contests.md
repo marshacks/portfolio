@@ -11,13 +11,13 @@ coverAlt: Application of competitions and games
 accent: "#0062ff"
 figma: https://www.figma.com/design/FKsnIAI2HHbOOQpijBpHiw/GameSport-App-2.0?node-id=0-1&t=hO2FRsbVhBHNKeaW-1
 result: https://t.me/GameSportSupportBot
-order: 100
+order: 3
 featured: true
 draft: false
 ---
 
 ## Task
-Create an application design to motivate users to subscribe to the portal, participating in a competition and winning gifts.
+Design an app that motivates users to subscribe to the portal by entering contests and winning prizes. Plus UX and UI design for the product's admin panel.
 
 ## Solution
 A design system and design application were developed, research and testing were carried out, after which the application was redesigned and continues to develop, new functionality is being added.

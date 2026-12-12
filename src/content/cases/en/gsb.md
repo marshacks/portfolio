@@ -1,6 +1,6 @@
 ---
 title: Game Sport BET - eSports betting simulator application
-summary: The application is a risk-free betting simulator using game currency, but with real data and odds from bookmakers. All permissions. + Additional materials.
+summary: A risk-free betting simulator that uses in-game currency but real data and odds from bookmakers. All screen sizes, plus supporting materials.
 client: Game Sport
 role: UI designer, AI frontend
 year: 2025 — 2026
@@ -36,7 +36,7 @@ draft: false
 ---
 
 ## Task
-Develop an application interface for all permissions based on Telegram MiniApp.
+Design the app interface for all screen sizes, built on Telegram Mini Apps. Plus UX and UI design for the product's admin panel.
 
 ## Process
 It was developed: a design system in two themes and an application interface for Telegram MiniApp, in MVP for Mobile. Subsequently, the remaining resolutions were created using Codex, the components and design system were adapted. CRM project design (for review). In addition to the application itself, figma has pages with accompanying landing page layouts, design, etc. The light theme is implemented by switching css variables.

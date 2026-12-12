@@ -11,13 +11,13 @@ coverAlt: Приложение конкурсов и игр
 accent: "#0062ff"
 figma: https://www.figma.com/design/FKsnIAI2HHbOOQpijBpHiw/GameSport-App-2.0?node-id=0-1&t=hO2FRsbVhBHNKeaW-1
 result: https://t.me/GameSportSupportBot
-order: 100
+order: 3
 featured: true
 draft: false
 ---
 
 ## Задача
-Создать дизайн приложения, для мотивации пользователей к подписке на портале, участвуя в конкурсе и выигрывая подарки.
+Создать дизайн приложения, для мотивации пользователей к подписке на портале, участвуя в конкурсе и выигрывая подарки. Проектирование и дизайн административной части продукта.
 
 
 ## Решение

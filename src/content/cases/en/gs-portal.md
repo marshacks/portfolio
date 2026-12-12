@@ -26,7 +26,7 @@ draft: false
 ---
 
 ## Task
-Create and develop an esports portal, with a focus on a subscription service.
+Build and grow an esports portal focused on a subscription service, including the user dashboard and the portal's admin panel.
 
 ## Solution
 At the time of the start of work, the MVP was implemented and was working with several hundred thousand subscribers. Next, a design system and project design were developed, research was carried out - the UX was improved, several sections were added, and functionality was expanded. Added 2 mobile applications to attract users (further in cases about them). Advertising campaigns were conducted and creatives were created. Competitions were held.
