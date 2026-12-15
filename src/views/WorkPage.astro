@@ -19,6 +19,17 @@ const cases = await getCases(lang);
     <p class="eyebrow">{t.eyebrow} · {casesCount[lang](cases.length)}</p>
     <h1>{t.title}</h1>
     <p class="muted lead">{t.lead}</p>
+    <aside class="notice">
+      <svg class="notice__icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="10.5" width="16" height="10.5" rx="2.5" />
+        <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" />
+        <path d="M12 15v2.5" />
+      </svg>
+      <div class="notice__body">
+        <p class="notice__title">{t.noticeTitle}</p>
+        <p class="notice__text">{t.noticeText}</p>
+      </div>
+    </aside>
   </section>
 
   <section class="container grid">
@@ -38,6 +49,39 @@ const cases = await getCases(lang);
   .lead {
     max-width: 50ch;
     font-size: var(--fs-lg);
+  }
+  .notice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+    padding: var(--space-5) var(--space-6);
+    border-radius: var(--radius-l);
+    background: var(--c-accent);
+    color: var(--c-accent-ink);
+  }
+  .notice__icon {
+    flex: none;
+    margin-top: 2px;
+  }
+  .notice__body {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .notice__title {
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .notice__text {
+    opacity: 0.9;
+  }
+  @media (max-width: 640px) {
+    .notice {
+      flex-direction: column;
+      gap: var(--space-3);
+      padding: var(--space-5);
+    }
   }
   .grid {
     display: grid;

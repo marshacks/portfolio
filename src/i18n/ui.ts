@@ -33,6 +33,8 @@ export const ui = {
       description: 'Кейсы: интерфейсы веб-сервисов, мобильных приложений и дизайн-системы.',
       eyebrow: 'Портфолио',
       lead: 'Отобранные проекты: задача, процесс, решение и результат. Подробнее о каждом — на портфолио-ревью.',
+      noticeTitle: 'Внутренние системы — только на портфолио-ревью',
+      noticeText: 'Кейсы по CRM, партнёрским кабинетам, админ-панелям и другим системам управления не публикуются на сайте — их показываю только на портфолио-ревью.',
     },
 
     case: {
@@ -121,6 +123,8 @@ export const ui = {
       description: 'Case studies: interfaces for web services, mobile apps and design systems.',
       eyebrow: 'Portfolio',
       lead: 'Selected projects: problem, process, solution and outcome. More detail on each in a portfolio review.',
+      noticeTitle: 'Internal tools are shown in a portfolio review only',
+      noticeText: "Work on CRMs, partner portals, admin panels and other management systems isn't published on this site. I walk through it in a portfolio review.",
     },
 
     case: {
