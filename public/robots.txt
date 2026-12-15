@@ -1,4 +1,6 @@
+# Сайт открыт только по прямой ссылке.
+# Страницы не закрыты здесь намеренно: поисковик должен их прочитать,
+# чтобы увидеть <meta name="robots" content="noindex"> и убрать из выдачи.
+# Резюме (PDF) мета-тег не поддерживает, поэтому закрыто от обхода.
 User-agent: *
-Allow: /
-
-Sitemap: https://nidtefes.ru/sitemap-index.xml
+Disallow: /cv.pdf

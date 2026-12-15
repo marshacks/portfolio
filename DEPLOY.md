@@ -46,12 +46,11 @@ git push -u origin main
 ### В проекте
 
 - `astro.config.mjs` → `site: 'https://example.ru'`
-- `public/robots.txt` → строка `Sitemap`
 - Закоммитьте и запушьте — сайт пересоберётся.
 
 ## 4. После запуска
 
-- [Яндекс Вебмастер](https://webmaster.yandex.ru) и [Google Search Console](https://search.google.com/search-console) — добавить сайт и `sitemap-index.xml`.
+- Сайт закрыт от поисковиков: на всех страницах `<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">` (в `src/layouts/Base.astro`), sitemap не создаётся, `cv.pdf` закрыт в `public/robots.txt`. Попасть на сайт можно только по прямой ссылке. Чтобы снова открыть его для поиска — убрать мета-тег и вернуть `@astrojs/sitemap`.
 - [Яндекс Метрика](https://metrika.yandex.ru) — вставить код счётчика в `src/layouts/Base.astro` перед `</head>`.
 
 ## Обновление сайта
