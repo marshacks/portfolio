@@ -46,10 +46,8 @@ const href = localizePath(`/work/${caseSlug(entry)}/`, getLang(Astro.url));
     overflow: hidden;
     border-radius: var(--radius-l);
     background: color-mix(in srgb, var(--accent) 18%, var(--c-surface));
-    aspect-ratio: 4 / 3;
-  }
-  .card--large .card__media {
-    aspect-ratio: 16 / 9;
+    /* Пропорции обложек кейсов (1574 × 916) — превью показывает обложку целиком */
+    aspect-ratio: 1574 / 916;
   }
   .card__media :global(img) {
     width: 100%;
