@@ -87,5 +87,29 @@ const xDefault = alternates.find((a) => a.lang === defaultLang)!.href;
         items.forEach((el) => el.classList.add('is-visible'));
       }
     </script>
+
+    {
+      import.meta.env.PROD && (
+        <>
+          <!-- Аналитика GoatCounter: без cookies, статистика — nidtefes.goatcounter.com -->
+          <script is:inline data-goatcounter="https://nidtefes.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+          <!-- События: клики по Figma, «Посмотреть результат», резюме, почте и внешним ссылкам -->
+          <script is:inline>
+            document.addEventListener('click', function (e) {
+              var a = e.target.closest && e.target.closest('a[href]');
+              if (!a || !window.goatcounter || !window.goatcounter.count) return;
+              var url = new URL(a.href, location.href);
+              var name;
+              if (a.dataset.track) name = a.dataset.track;
+              else if (url.pathname.endsWith('.pdf')) name = 'cv';
+              else if (url.protocol === 'mailto:') name = 'email';
+              else if (url.protocol.indexOf('http') === 0 && url.host !== location.host) name = 'out ' + url.host;
+              else return;
+              window.goatcounter.count({ path: name + ' ← ' + location.pathname, title: a.href, event: true });
+            });
+          </script>
+        </>
+      )
+    }
   </body>
 </html>
