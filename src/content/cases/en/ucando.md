@@ -9,7 +9,7 @@ tags: [Educational platform, AI-assisted interface design, AI design]
 cover: ../../../assets/cases/ucando/ucando-ba8f5d.jpg
 coverAlt: UCANDO — an educational platform
 accent: "#0084ff"
-result: http://1783937-nidtefes.twc1.net/
+result: https://ucando-demo.netlify.app
 order: 1
 featured: true
 draft: false

@@ -9,7 +9,7 @@ tags: [Образовательный портал, AI-проектировщи�
 cover: ../../../assets/cases/ucando/ucando-ba8f5d.jpg
 coverAlt: UCANDO — образовательный портал
 accent: "#0084ff"
-result: http://1783937-nidtefes.twc1.net/
+result: https://ucando-demo.netlify.app
 order: 1
 featured: true
 draft: false
